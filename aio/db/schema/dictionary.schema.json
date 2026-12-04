@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmx2-aio.internal/schemas/dictionary.schema.json",
+  "title": "CMX2 DictionaryEntry Schema",
+  "description": "Schema for multi-language string dictionary entries mapped across titles per PLAN §2.6.",
+  "type": "object",
+  "properties": {
+    "source_title": {
+      "type": "string",
+      "enum": ["CMSF2", "CMCW", "CMBS", "CMBN", "CMRT", "CMFI", "CMFB"]
+    },
+    "source_section": {
+      "type": "string",
+      "description": "Section header in strings.txt (e.g. Name, Nation, Weapon)"
+    },
+    "source_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0-based index of entry within the dictionary section"
+    },
+    "text": {
+      "type": "string",
+      "description": "Primary (English) display string"
+    },
+    "translations": {
+      "type": "object",
+      "description": "Localized strings keyed by language code (de, fr, es, it, pl)",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "semantic": {
+      "type": "string",
+      "description": "Functional domain / role of this string"
+    },
+    "target_ref": {
+      "type": ["string", "null"],
+      "description": "Cross-reference to target normalized entity or token"
+    },
+    "evidence": {
+      "type": "string",
+      "enum": ["VERIFIED", "INFERRED", "HYPOTHESIS", "UNKNOWN"],
+      "description": "Evidence classification"
+    },
+    "necessity": {
+      "type": "string",
+      "enum": ["REQUIRED", "OPTIONAL", "DERIVED", "UNUSED"]
+    },
+    "source_ref": {
+      "type": "string",
+      "description": "File and line number reference in raw strings extract"
+    },
+    "override": {
+      "type": ["string", "null", "boolean", "object"],
+      "description": "Human override value if modified"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_title",
+    "source_section",
+    "source_index",
+    "text",
+    "semantic",
+    "evidence",
+    "necessity"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,925 @@
+{
+  "schema": "aio.vehicle_template_grades.v1",
+  "source_report": {
+    "path": "aio/analysis/porting_wave25_vehicle_template_match.md",
+    "document_id": "AIO-ANALYSIS-PORTING-WAVE25-VEHICLE-TEMPLATE-MATCH",
+    "generated": "2026-10-20",
+    "applied_section": "§3 full 89-row match table; host_template/host_token/grade cross-checked against the §5 JSON block",
+    "curation": "Transcribed 1:1 from the wave-25 vehicle template match table and verified field-by-field against its JSON block. No grade was re-derived from coverage tables, the fixture pools.json, or the materialized batch rows."
+  },
+  "grading_policy": {
+    "strict_none": true,
+    "supported_grades": [
+      "EXACT",
+      "FAMILY"
+    ],
+    "none_grade": "NONE",
+    "rule": "Only EXACT and FAMILY source vehicles may become host-template pool candidates, and only together with a materialized batch row that is runtime_ready and names the same host template. NONE source vehicles are never emitted as host-template candidates; a NONE row in the materialized batch is not evidence that a host template exists."
+  },
+  "counts": {
+    "EXACT": 26,
+    "FAMILY": 29,
+    "NONE": 34,
+    "total": 89
+  },
+  "structural_template_policy": {
+    "document": "aio/analysis/porting_wave25_vehicle_template_structural_map.json",
+    "producer": "aio/tools/vehicle_template_structural_map.py",
+    "scope": "Applies only to vehicles whose grade above is NONE. It supplies the host-template index a converted row needs at +0x000; it never changes a grade, never rewrites host_template, and never admits a NONE row to pool candidates.",
+    "rule": "A NONE row gets a pre-install index only when exactly one host row is equal on both structures the checked consumer reads from the named row: the category classification walk (class_key[0..13] plus class_subkey==0 on class==2 records, FUN_00765080 @0x007658AE..0x0076590A) and the 31-entry crew seat layout (role/optic, FUN_00765080 @0x00765160..0x007651A0). Several equal rows are reported as ambiguous and none chosen. When no row is equal the row is converted without a pre-install index; that outcome is evidence, never a block.",
+    "result": "4 rows get a pre-install index from an exact per-structure match (35 T-64BV, 36 BM Bulat, 37 BM Oplot, 38 BM Oplot APS -> host 150 t-90sa), 0 ambiguous, 30 have no such index (25 no host row matches the crew layout, 5 no single row holds both structures). Per-structure diagnostics are in each entry.",
+    "runtime_status": "+0x000 is installer-populated, not converted: InstallUnionTable write_row_index writes prefix_rows+i into every appended payload row, and the only consumer that dereferences it (FUN_00765080 @0x007658B6 ADD EAX,0xc63790) is in the union retarget whitelist (physical_delta 0x180), so the walk follows the private table. No row is blocked for lacking a host template; the mapping above only supplies a deterministic pre-install value. A NONE row for which no host row matches on both checked structures is still converted on exactly the same terms as any other row: it emits +0x000 = 0, the installer self-indexes it, and only its real unconverted fields, references and resource-domain gaps can block it. The structural map is an optional source for a deterministic pre-install value; no outcome of it gates, blocks or excludes a row. The 1..179 validation of a declared value applies only in explicit_runtime_mode (packs declaring verified_host_conversion); a legacy host_layout_candidates pack's rows are opaque candidates and never had that gate. Null or absent means no native template."
+  },
+  "vehicles": {
+    "0": {
+      "source_token": "",
+      "source_display_name": "Vehicle_0",
+      "category": "",
+      "host_template": 0,
+      "host_token": "",
+      "host_display_name": "Vehicle_0",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 0; §5 JSON key \"0\""
+    },
+    "1": {
+      "source_token": "m1a2sepv2-era",
+      "source_display_name": "M1A2 SEP Abrams",
+      "category": "MBT",
+      "host_template": 7,
+      "host_token": "m1a2sep",
+      "host_display_name": "M1A2 SEP Abrams",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 1; §5 JSON key \"1\""
+    },
+    "2": {
+      "source_token": "m1a2sepv2-aps",
+      "source_display_name": "M1A2 SEP Abrams (APS)",
+      "category": "MBT",
+      "host_template": 7,
+      "host_token": "m1a2sep",
+      "host_display_name": "M1A2 SEP Abrams",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 2; §5 JSON key \"2\""
+    },
+    "3": {
+      "source_token": "m2a3-era",
+      "source_display_name": "M2A3 Bradley (ERA)",
+      "category": "IFV",
+      "host_template": 10,
+      "host_token": "m2a3-era",
+      "host_display_name": "M2A3 Bradley (ERA)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 3; §5 JSON key \"3\""
+    },
+    "4": {
+      "source_token": "m2a3-era-aps",
+      "source_display_name": "M2A3 Bradley (APS)",
+      "category": "IFV",
+      "host_template": 10,
+      "host_token": "m2a3-era",
+      "host_display_name": "M2A3 Bradley (ERA)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 4; §5 JSON key \"4\""
+    },
+    "5": {
+      "source_token": "m3a3-era",
+      "source_display_name": "M3A3 Bradley (ERA)",
+      "category": "CFV",
+      "host_template": 12,
+      "host_token": "m3a3-era",
+      "host_display_name": "M3A3 Bradley (ERA)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 5; §5 JSON key \"5\""
+    },
+    "6": {
+      "source_token": "m3a3-era-aps",
+      "source_display_name": "M3A3 Bradley (APS)",
+      "category": "CFV",
+      "host_template": 12,
+      "host_token": "m3a3-era",
+      "host_display_name": "M3A3 Bradley (ERA)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 6; §5 JSON key \"6\""
+    },
+    "7": {
+      "source_token": "m7a3-era",
+      "source_display_name": "M7A3 BFIST Bradley (ERA)",
+      "category": "FSV",
+      "host_template": 14,
+      "host_token": "m7-era",
+      "host_display_name": "M7A3 BFIST Bradley (ERA)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 7; §5 JSON key \"7\""
+    },
+    "8": {
+      "source_token": "m7a3-era-aps",
+      "source_display_name": "M7A3 BFIST Bradley (APS)",
+      "category": "FSV",
+      "host_template": 14,
+      "host_token": "m7-era",
+      "host_display_name": "M7A3 BFIST Bradley (ERA)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 8; §5 JSON key \"8\""
+    },
+    "9": {
+      "source_token": "m1126-stryker-50cal",
+      "source_display_name": "M1126 Stryker",
+      "category": "ICV",
+      "host_template": 15,
+      "host_token": "stryker",
+      "host_display_name": "M1126 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 9; §5 JSON key \"9\""
+    },
+    "10": {
+      "source_token": "m1126-stryker-mk19",
+      "source_display_name": "M1126 Stryker (Mk19)",
+      "category": "ICV",
+      "host_template": 16,
+      "host_token": "stryker-icv-mk19",
+      "host_display_name": "M1126 Stryker (Mk19)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 10; §5 JSON key \"10\""
+    },
+    "11": {
+      "source_token": "m1127-stryker-50cal",
+      "source_display_name": "M1127 Stryker",
+      "category": "Recon",
+      "host_template": 17,
+      "host_token": "stryker-rv",
+      "host_display_name": "M1127 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 11; §5 JSON key \"11\""
+    },
+    "12": {
+      "source_token": "m1127-stryker-mk19",
+      "source_display_name": "M1127 Stryker (Mk19)",
+      "category": "Recon",
+      "host_template": 18,
+      "host_token": "stryker-rv-mk19",
+      "host_display_name": "M1127 Stryker (Mk19)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 12; §5 JSON key \"12\""
+    },
+    "13": {
+      "source_token": "m1128-stryker",
+      "source_display_name": "M1128 Stryker",
+      "category": "MGS",
+      "host_template": 19,
+      "host_token": "stryker-mgs",
+      "host_display_name": "M1128 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 13; §5 JSON key \"13\""
+    },
+    "14": {
+      "source_token": "m1129-stryker",
+      "source_display_name": "M1129 Stryker",
+      "category": "Mortar",
+      "host_template": 20,
+      "host_token": "stryker-mcv",
+      "host_display_name": "M1129 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 14; §5 JSON key \"14\""
+    },
+    "15": {
+      "source_token": "m1130-stryker",
+      "source_display_name": "M1130 Stryker",
+      "category": "Command",
+      "host_template": 21,
+      "host_token": "stryker-cv",
+      "host_display_name": "M1130 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 15; §5 JSON key \"15\""
+    },
+    "16": {
+      "source_token": "m1131-stryker",
+      "source_display_name": "M1131 Stryker",
+      "category": "FSV",
+      "host_template": 22,
+      "host_token": "stryker-fsv",
+      "host_display_name": "M1131 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 16; §5 JSON key \"16\""
+    },
+    "17": {
+      "source_token": "m1132-stryker",
+      "source_display_name": "M1132 Stryker",
+      "category": "ESV",
+      "host_template": 23,
+      "host_token": "stryker-esv",
+      "host_display_name": "M1132 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 17; §5 JSON key \"17\""
+    },
+    "18": {
+      "source_token": "m1134-stryker",
+      "source_display_name": "M1134 Stryker",
+      "category": "ATGM",
+      "host_template": 24,
+      "host_token": "stryker-atgm",
+      "host_display_name": "M1134 Stryker",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 18; §5 JSON key \"18\""
+    },
+    "19": {
+      "source_token": "m1064a3",
+      "source_display_name": "M1064A3",
+      "category": "Mortar",
+      "host_template": 35,
+      "host_token": "m1064a3",
+      "host_display_name": "M1064A3",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 19; §5 JSON key \"19\""
+    },
+    "20": {
+      "source_token": "m1200_armoredknight",
+      "source_display_name": "M1200 Armored Knight",
+      "category": "Observer",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 20; §5 JSON key \"20\""
+    },
+    "21": {
+      "source_token": "m1151a1",
+      "source_display_name": "M1151 HMMWV",
+      "category": "Multi",
+      "host_template": 37,
+      "host_token": "m1114-f5",
+      "host_display_name": "M1114 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 21; §5 JSON key \"21\""
+    },
+    "22": {
+      "source_token": "m1151a1-m240",
+      "source_display_name": "M1151 HMMWV (M240B)",
+      "category": "Multi",
+      "host_template": 38,
+      "host_token": "m1114-m240-f5",
+      "host_display_name": "M1114 HMMWV (M240B)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 22; §5 JSON key \"22\""
+    },
+    "23": {
+      "source_token": "m1151a1-m2hb",
+      "source_display_name": "M1151 HMMWV (M2)",
+      "category": "Multi",
+      "host_template": 41,
+      "host_token": "m1114-50cal-f5",
+      "host_display_name": "M1114 HMMWV (M2)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 23; §5 JSON key \"23\""
+    },
+    "24": {
+      "source_token": "m1151a1-m2hb",
+      "source_display_name": "M1151 HMMWV (M2)",
+      "category": "Multi",
+      "host_template": 42,
+      "host_token": "m1114-50cal-f5",
+      "host_display_name": "M1114 HMMWV (M2)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 24; §5 JSON key \"24\""
+    },
+    "25": {
+      "source_token": "m1151a1-mk19",
+      "source_display_name": "M1151 HMMWV (Mk19)",
+      "category": "Multi",
+      "host_template": 43,
+      "host_token": "m1114-mk19-f5",
+      "host_display_name": "M1114 HMMWV (Mk19)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 25; §5 JSON key \"25\""
+    },
+    "26": {
+      "source_token": "m1151a1-mk19",
+      "source_display_name": "M1151 HMMWV (Mk19)",
+      "category": "Multi",
+      "host_template": 44,
+      "host_token": "m1114-mk19-f5",
+      "host_display_name": "M1114 HMMWV (Mk19)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 26; §5 JSON key \"26\""
+    },
+    "27": {
+      "source_token": "m1151-lras3-m2",
+      "source_display_name": "M1151 HMMWV (M2)",
+      "category": "Recon",
+      "host_template": 45,
+      "host_token": "m1114-lras-f5",
+      "host_display_name": "M707 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 27; §5 JSON key \"27\""
+    },
+    "28": {
+      "source_token": "m1151-lras3-mk19",
+      "source_display_name": "M1151 HMMWV (Mk19)",
+      "category": "Recon",
+      "host_template": 45,
+      "host_token": "m1114-lras-f5",
+      "host_display_name": "M707 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 28; §5 JSON key \"28\""
+    },
+    "29": {
+      "source_token": "m1152a1-flatbed",
+      "source_display_name": "M1152 HMMWV",
+      "category": "Multi",
+      "host_template": 47,
+      "host_token": "m1152a1",
+      "host_display_name": "M1152 HMMWV",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 29; §5 JSON key \"29\""
+    },
+    "30": {
+      "source_token": "m1152a1-flatbed",
+      "source_display_name": "M1152 HMMWV (Medium Mortar)",
+      "category": "Multi",
+      "host_template": 47,
+      "host_token": "m1152a1",
+      "host_display_name": "M1152 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 30; §5 JSON key \"30\""
+    },
+    "31": {
+      "source_token": "m1152a1-flatbed",
+      "source_display_name": "M1152 HMMWV (Heavy Mortar)",
+      "category": "Multi",
+      "host_template": 47,
+      "host_token": "m1152a1",
+      "host_display_name": "M1152 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 31; §5 JSON key \"31\""
+    },
+    "32": {
+      "source_token": "m1152a1-flatbed",
+      "source_display_name": "M1152 HMMWV (Stinger)",
+      "category": "Multi",
+      "host_template": 47,
+      "host_token": "m1152a1",
+      "host_display_name": "M1152 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 32; §5 JSON key \"32\""
+    },
+    "33": {
+      "source_token": "m1167-tow",
+      "source_display_name": "M1167 HMMWV",
+      "category": "ATGM",
+      "host_template": 46,
+      "host_token": "m1046-f5",
+      "host_display_name": "M1046 HMMWV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 33; §5 JSON key \"33\""
+    },
+    "34": {
+      "source_token": "lmtv",
+      "source_display_name": "LMTV (Armored)",
+      "category": "Truck",
+      "host_template": 50,
+      "host_token": "lmtv",
+      "host_display_name": "LMTV (Armored)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 34; §5 JSON key \"34\""
+    },
+    "35": {
+      "source_token": "t-64-bv",
+      "source_display_name": "T-64BV",
+      "category": "MBT",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 35; §5 JSON key \"35\""
+    },
+    "36": {
+      "source_token": "t-64-bulat",
+      "source_display_name": "BM Bulat",
+      "category": "MBT",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 36; §5 JSON key \"36\""
+    },
+    "37": {
+      "source_token": "t-84-oplot",
+      "source_display_name": "BM Oplot",
+      "category": "MBT",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 37; §5 JSON key \"37\""
+    },
+    "38": {
+      "source_token": "t-84-oplot",
+      "source_display_name": "BM Oplot (APS)",
+      "category": "MBT",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 38; §5 JSON key \"38\""
+    },
+    "39": {
+      "source_token": "t-72-b3",
+      "source_display_name": "T-72B3",
+      "category": "MBT",
+      "host_template": 147,
+      "host_token": "t-72av",
+      "host_display_name": "T-72AV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 39; §5 JSON key \"39\""
+    },
+    "40": {
+      "source_token": "t-72-b3",
+      "source_display_name": "T-72B3 (APS)",
+      "category": "MBT",
+      "host_template": 147,
+      "host_token": "t-72av",
+      "host_display_name": "T-72AV",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 40; §5 JSON key \"40\""
+    },
+    "41": {
+      "source_token": "t-90a",
+      "source_display_name": "T-90A",
+      "category": "MBT",
+      "host_template": 150,
+      "host_token": "t-90sa",
+      "host_display_name": "T-90SA",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 41; §5 JSON key \"41\""
+    },
+    "42": {
+      "source_token": "t-90am",
+      "source_display_name": "T-90AM",
+      "category": "MBT",
+      "host_template": 150,
+      "host_token": "t-90sa",
+      "host_display_name": "T-90SA",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 42; §5 JSON key \"42\""
+    },
+    "43": {
+      "source_token": "t-90am",
+      "source_display_name": "T-90AM (APS)",
+      "category": "MBT",
+      "host_template": 150,
+      "host_token": "t-90sa",
+      "host_display_name": "T-90SA",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 43; §5 JSON key \"43\""
+    },
+    "44": {
+      "source_token": "brm-1k",
+      "source_display_name": "BRM-1K",
+      "category": "Recon",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 44; §5 JSON key \"44\""
+    },
+    "45": {
+      "source_token": "brm-1k",
+      "source_display_name": "BRM-1K",
+      "category": "Recon",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 45; §5 JSON key \"45\""
+    },
+    "46": {
+      "source_token": "prp-4m",
+      "source_display_name": "PRP-4M",
+      "category": "Observation",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 46; §5 JSON key \"46\""
+    },
+    "47": {
+      "source_token": "bmp-2",
+      "source_display_name": "BMP-2",
+      "category": "IFV",
+      "host_template": 157,
+      "host_token": "bmp-2",
+      "host_display_name": "BMP-2",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 47; §5 JSON key \"47\""
+    },
+    "48": {
+      "source_token": "bmp-2k",
+      "source_display_name": "BMP-2K",
+      "category": "Command",
+      "host_template": 158,
+      "host_token": "bmp-2k",
+      "host_display_name": "BMP-2K",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 48; §5 JSON key \"48\""
+    },
+    "49": {
+      "source_token": "bmp-2k",
+      "source_display_name": "BMP-2K",
+      "category": "Command",
+      "host_template": 158,
+      "host_token": "bmp-2k",
+      "host_display_name": "BMP-2K",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 49; §5 JSON key \"49\""
+    },
+    "50": {
+      "source_token": "bmp-2m",
+      "source_display_name": "BMP-2M",
+      "category": "IFV",
+      "host_template": 157,
+      "host_token": "bmp-2",
+      "host_display_name": "BMP-2",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 50; §5 JSON key \"50\""
+    },
+    "51": {
+      "source_token": "bmp-3-late",
+      "source_display_name": "BMP-3",
+      "category": "IFV",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 51; §5 JSON key \"51\""
+    },
+    "52": {
+      "source_token": "bmp-3k",
+      "source_display_name": "BMP-3K",
+      "category": "Command",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 52; §5 JSON key \"52\""
+    },
+    "53": {
+      "source_token": "bmp-3m",
+      "source_display_name": "BMP-3M",
+      "category": "IFV",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 53; §5 JSON key \"53\""
+    },
+    "54": {
+      "source_token": "bmp-3m-arena",
+      "source_display_name": "BMP-3M (Arena)",
+      "category": "IFV",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 54; §5 JSON key \"54\""
+    },
+    "55": {
+      "source_token": "bmp-3m-shtora",
+      "source_display_name": "BMP-3M (Shtora)",
+      "category": "IFV",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 55; §5 JSON key \"55\""
+    },
+    "56": {
+      "source_token": "bmp-3m-era",
+      "source_display_name": "BMP-3M (ERA)",
+      "category": "IFV",
+      "host_template": 159,
+      "host_token": "bmp-3-early",
+      "host_display_name": "BMP-3",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 56; §5 JSON key \"56\""
+    },
+    "57": {
+      "source_token": "bmp-3-khrizantema",
+      "source_display_name": "9P157-2 Khrizantema",
+      "category": "Tank Dstr.",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 57; §5 JSON key \"57\""
+    },
+    "58": {
+      "source_token": "brm-3k",
+      "source_display_name": "BRM-3K",
+      "category": "Recon",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 58; §5 JSON key \"58\""
+    },
+    "59": {
+      "source_token": "mt-lbm",
+      "source_display_name": "MT-LBM",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 59; §5 JSON key \"59\""
+    },
+    "60": {
+      "source_token": "",
+      "source_display_name": "MT-LBM (Command)",
+      "category": "",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 60; §5 JSON key \"60\""
+    },
+    "61": {
+      "source_token": "mt-lbm-6ma",
+      "source_display_name": "MT-LBM 6MA",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 61; §5 JSON key \"61\""
+    },
+    "62": {
+      "source_token": "mt-lbm-6mb",
+      "source_display_name": "MT-LBM 6MB",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 62; §5 JSON key \"62\""
+    },
+    "63": {
+      "source_token": "9p149-shturm-s",
+      "source_display_name": "9P149 Shturm-S",
+      "category": "Tank Dstr.",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 63; §5 JSON key \"63\""
+    },
+    "64": {
+      "source_token": "9k35-strela",
+      "source_display_name": "9K35 Strela 10M3",
+      "category": "SPAA",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 64; §5 JSON key \"64\""
+    },
+    "65": {
+      "source_token": "mt-lb-2s24",
+      "source_display_name": "2S24",
+      "category": "Mortar",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 65; §5 JSON key \"65\""
+    },
+    "66": {
+      "source_token": "mtlbu",
+      "source_display_name": "MT-LBU 1V14",
+      "category": "Observation",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 66; §5 JSON key \"66\""
+    },
+    "67": {
+      "source_token": "mtlbu",
+      "source_display_name": "MT-LBU 1V14",
+      "category": "Observation",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 67; §5 JSON key \"67\""
+    },
+    "68": {
+      "source_token": "tunguska",
+      "source_display_name": "2K22M Tunguska",
+      "category": "SPAA",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 68; §5 JSON key \"68\""
+    },
+    "69": {
+      "source_token": "tunguska",
+      "source_display_name": "2K22M1 Tunguska",
+      "category": "SPAA",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 69; §5 JSON key \"69\""
+    },
+    "70": {
+      "source_token": "btr-70",
+      "source_display_name": "BTR-70",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 70; §5 JSON key \"70\""
+    },
+    "71": {
+      "source_token": "",
+      "source_display_name": "BTR-70K",
+      "category": "",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 71; §5 JSON key \"71\""
+    },
+    "72": {
+      "source_token": "btr-80a",
+      "source_display_name": "BTR-80A",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 72; §5 JSON key \"72\""
+    },
+    "73": {
+      "source_token": "",
+      "source_display_name": "BTR-80AK",
+      "category": "",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 73; §5 JSON key \"73\""
+    },
+    "74": {
+      "source_token": "btr-80-1v152",
+      "source_display_name": "BTR-80 1V152",
+      "category": "Observation",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 74; §5 JSON key \"74\""
+    },
+    "75": {
+      "source_token": "btr-82",
+      "source_display_name": "BTR-82",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 75; §5 JSON key \"75\""
+    },
+    "76": {
+      "source_token": "",
+      "source_display_name": "BTR-82K",
+      "category": "",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 76; §5 JSON key \"76\""
+    },
+    "77": {
+      "source_token": "btr-82a",
+      "source_display_name": "BTR-82A",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 77; §5 JSON key \"77\""
+    },
+    "78": {
+      "source_token": "btr-4e",
+      "source_display_name": "BTR-4E",
+      "category": "APC",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 78; §5 JSON key \"78\""
+    },
+    "79": {
+      "source_token": "brdm-2",
+      "source_display_name": "BRDM-2",
+      "category": "Recon",
+      "host_template": 162,
+      "host_token": "brdm-2",
+      "host_display_name": "BRDM-2",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 79; §5 JSON key \"79\""
+    },
+    "80": {
+      "source_token": "brdm-2-at",
+      "source_display_name": "BRDM-2 (AT-5)",
+      "category": "ATGM",
+      "host_template": 164,
+      "host_token": "brdm-2-atgm-at5",
+      "host_display_name": "BRDM-2 (AT-5)",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 80; §5 JSON key \"80\""
+    },
+    "81": {
+      "source_token": "brdm-2m",
+      "source_display_name": "BRDM-2M",
+      "category": "Recon",
+      "host_template": 162,
+      "host_token": "brdm-2",
+      "host_display_name": "BRDM-2",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 81; §5 JSON key \"81\""
+    },
+    "82": {
+      "source_token": "brdm-2m-at",
+      "source_display_name": "BRDM-2M (AT-5)",
+      "category": "ATGM",
+      "host_template": 164,
+      "host_token": "brdm-2-atgm-at5",
+      "host_display_name": "BRDM-2 (AT-5)",
+      "grade": "FAMILY",
+      "citation": "§3 table row CMBS ID 82; §5 JSON key \"82\""
+    },
+    "83": {
+      "source_token": "gaz-2975",
+      "source_display_name": "Tigr",
+      "category": "Multi",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 83; §5 JSON key \"83\""
+    },
+    "84": {
+      "source_token": "gaz-2975-ags17",
+      "source_display_name": "Tigr (AGS-17)",
+      "category": "Multi",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 84; §5 JSON key \"84\""
+    },
+    "85": {
+      "source_token": "gaz-2975-mg",
+      "source_display_name": "Tigr (MG)",
+      "category": "Multi",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 85; §5 JSON key \"85\""
+    },
+    "86": {
+      "source_token": "uaz-469",
+      "source_display_name": "UAZ-469",
+      "category": "Multi",
+      "host_template": 166,
+      "host_token": "uaz-469",
+      "host_display_name": "UAZ-469",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 86; §5 JSON key \"86\""
+    },
+    "87": {
+      "source_token": "ural-4320",
+      "source_display_name": "Ural-4320",
+      "category": "Truck",
+      "host_template": 168,
+      "host_token": "ural-4320",
+      "host_display_name": "Ural-4320",
+      "grade": "EXACT",
+      "citation": "§3 table row CMBS ID 87; §5 JSON key \"87\""
+    },
+    "88": {
+      "source_token": "ammo dump",
+      "source_display_name": "Ammunition",
+      "category": "Ammunition",
+      "host_template": null,
+      "host_token": "",
+      "host_display_name": "",
+      "grade": "NONE",
+      "citation": "§3 table row CMBS ID 88; §5 JSON key \"88\""
+    }
+  }
+}

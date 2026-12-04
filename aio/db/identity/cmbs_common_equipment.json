@@ -1,0 +1,29 @@
+{
+  "schema": "aio.cmx2.common-equipment.v1",
+  "source_title": "CMBS",
+  "target_title": "CMSF2",
+  "scope": "native_host_reuse; one common AT-4C equipment reference, not source record transplantation or complete behavioral equivalence",
+  "bindings": {
+    "smallarm": [
+      {"source_id": 6, "host_id": 19, "source_token": 4, "host_token": 4, "name": "AT-4C / Spigot"}
+    ],
+    "ammo": [
+      {"source_id": 481, "host_id": 503, "source_token": 54, "host_token": 54, "name": "AT-4C", "consumer_scope": "smallarm_initializer_literal"}
+    ]
+  },
+  "evidence": [
+    "analysis/porting_wave37_smallarm6.md",
+    "analysis/porting_wave37_ammo481_identity.md",
+    "analysis/porting_wave43_selector_ammo_users.md",
+    "analysis/porting_wave44_counter_20vs33.md",
+    "analysis/porting_wave47_helper_source_literals.json",
+    "analysis/porting_wave52_smallarm_row_hex.json",
+    "analysis/porting_wave53_plus40_occupancy.md"
+  ],
+  "limits": [
+    "Only explicit existing native host row references are bound; no new weapon, Ammo, class or secondary rows are emitted.",
+    "Do not copy source Name, +14, +40, +178, model selector or class indices into host records; preserve all native host values.",
+    "The Ammo alias is consumed only by literal smallarm initializer lists; vehicle replacement and linked payload conversions are unchanged.",
+    "This does not approve a global selector 6-to-8 map, infer other equipment identities, enable hooks, or make the content pack runtime-ready."
+  ]
+}

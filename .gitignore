@@ -1,0 +1,64 @@
+# Python caches and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# CMake, Visual Studio, and compiled native binaries
+build-*/
+aio/middleware/build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.sln
+*.vcxproj*
+*.tlog/
+*.recipe
+.vs/
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+
+# Logs and temporary staging
+*.log
+aio/.tmp/
+
+# Local user inputs and generated outputs
+user-data/
+local-inputs/
+outputs/
+work/
+
+# Generated DB data (only curated rules under schema/, identity/, compat/, nations/, reference/ are tracked)
+aio/db/dictionaries/
+aio/db/units/
+aio/db/formations/
+aio/db/sourcerecords/
+aio/db/derived/
+aio/db/identity/host_token_assignments.json
+aio/db/capabilities/
+aio/db/assets/
+
+# Generated pack / deploy directories
+aio/packs/
+mods/
+Data/
+
+# Binary game assets (never committed)
+*.btt
+*.brz
+*.bmp
+*.mdr
+*.wav
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

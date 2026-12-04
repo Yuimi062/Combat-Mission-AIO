@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CMX2_CMSF2_Fieldmap_Specification",
+  "version": "1.0",
+  "target_host": {
+    "title": "CMSF2",
+    "version": "v2.13",
+    "architecture": "x86 (32-bit PE32)",
+    "formation_stride_bytes": 384,
+    "formation_stride_hex": "0x180",
+    "base_address": "0x00C15CA8",
+    "shadow_table_token_base": "0xF000",
+    "shadow_table_token_base_int": 61440
+  },
+  "field_mappings": [
+    {
+      "runtime_field": "token",
+      "source_field": "token.value",
+      "raw_offset": "+0x0C / words[3] (VA 0x00C15CB4)",
+      "data_type": "uint16",
+      "conversion_rule": "0xF000 + source_token",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Persistent Formation Token serialized as u16 in .btt/.bts/saves and deserialized via FUN_005c93f0. 0xF000 base guarantees placement in [61441, 65535] range avoiding native collision."
+    },
+    {
+      "runtime_field": "echelon",
+      "source_field": "echelon.value",
+      "raw_offset": "+0x10 / words[4] (VA 0x00C15CB8)",
+      "data_type": "uint32",
+      "conversion_rule": "passthrough",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Military echelon tier (0=Fortification, 4=Battery/Air, 5=Section/Squad, 6=Platoon, 7=Company, 8=Battalion). Validated by FUN_005826e0: child == parent - 1."
+    },
+    {
+      "runtime_field": "display_name",
+      "source_field": "name_ref.full_name",
+      "raw_offset": "+0x14..+0x18 / words[5..6] (VA 0x00C15CBC)",
+      "data_type": "string",
+      "conversion_rule": "format_string",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Derived from prefix_idx and suffix_idx string table lookups in strings.txt Name dictionary via singleton [DAT_00e54a94 + 0x110]."
+    },
+    {
+      "runtime_field": "side_hint",
+      "source_field": "side_code.value",
+      "raw_offset": "+0x00..+0x04 / words[0..1] (VA 0x00C15CA8)",
+      "data_type": "nullable_integer",
+      "conversion_rule": "resolve_or_null",
+      "evidence": "UNKNOWN",
+      "necessity": "INFERRED_DYNAMIC",
+      "note": "PE .data section words[0..1] are strictly 0. Faction/side association is established dynamically at runtime via TOE hierarchy inheritance or purchase catalog assignment. Must not be hardcoded."
+    },
+    {
+      "runtime_field": "side_resolution",
+      "source_field": "side_code.evidence",
+      "raw_offset": "N/A",
+      "data_type": "string",
+      "conversion_rule": "static: inherit_from_toe_parent",
+      "evidence": "UNKNOWN",
+      "necessity": "REQUIRED",
+      "note": "Explicit resolution policy for unknown side_code. Instructs middleware to inherit side/faction from parent formation or user purchase context."
+    },
+    {
+      "runtime_field": "year_range",
+      "source_field": "year",
+      "raw_offset": "+0x1C..+0x28 / words[7..10] (VA 0x00C15CC4)",
+      "data_type": "object",
+      "conversion_rule": "unrestrict_or_passthrough",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Service window (start_month, start_year, end_month, end_year). For cross-title import, start_year is relaxed to 0 and end_year to 100/2099 to bypass CMSF2 2008-era scenario filter."
+    },
+    {
+      "runtime_field": "children17_host_ids",
+      "source_field": "children17.slots",
+      "raw_offset": "+0x2C..+0x17F / words[11..95] (VA 0x00C15CD4)",
+      "data_type": "array_of_objects",
+      "conversion_rule": "remap_subunits_to_host",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "17 sub-unit slots of 5 DWORDs each (count, type_tag, target_id, param1, param2). Sub-formations map target_id to host shadow token; vehicles map to host vehicle IDs."
+    },
+    {
+      "runtime_field": "caps",
+      "source_field": "capabilities",
+      "raw_offset": "N/A (Virtual Sidecar)",
+      "data_type": "array_of_strings",
+      "conversion_rule": "aggregate_tags",
+      "evidence": "INFERRED",
+      "necessity": "OPTIONAL",
+      "note": "Tactical capability tags (tank_riders, aps, rhino, lws, uav, ied, smoke_generator) with degradation policies per PLAN §2.11."
+    }
+  ]
+}

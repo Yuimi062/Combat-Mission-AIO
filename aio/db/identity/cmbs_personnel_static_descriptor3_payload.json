@@ -1,0 +1,33 @@
+{
+  "schema": "aio.cmx2.personnel-static-descriptor3-payload.v1",
+  "source_title": "CMBS",
+  "target_title": "CMSF2",
+  "source_descriptor_id": 3,
+  "source_resource_name": "american_ammo-m25",
+  "source_persistent_key_u16": 151,
+  "source_prefix_lookup_index": 0,
+  "target_resource_stem": "aio_cmbs_ps_0003",
+  "target_filename": "aio_cmbs_ps_0003.mdr",
+  "target_asset": {
+    "source_filename": "american_ammo-m25.mdr",
+    "source_virtual_path": "black sea v100a/soldiers/us/gear/american_ammo-m25.mdr",
+    "source_offset": 564422455,
+    "source_size": 4301,
+    "target_filename": "aio_cmbs_ps_0003.mdr",
+    "target_path": "models/aio_cmbs_ps_0003.mdr"
+  },
+  "target_descriptor_id": null,
+  "target_persistent_key": null,
+  "target_persistent_key_reader_interpretation": "MOVSX signed WORD compared against DWORD; generated keys are restricted to 1..0x7fff",
+  "evidence": [
+    "Source/host descriptor captures: analysis/porting_wave55_native_cmbs.json#/static_equipment_key_windows/entries",
+    "analysis/porting_wave55_native_cmsf2.json#/host_static_equipment_key_windows/entries",
+    "Observed exact archive asset mapping: source_virtual_path 'black sea v100a/soldiers/us/gear/american_ammo-m25.mdr', offset 564422455, size 4301; target models/aio_cmbs_ps_0003.mdr (source archive file resolved at build time from the explicit source Data root)"
+  ],
+  "limits": [
+    "The target native descriptor table ID and persistent key are intentionally unassigned; no runtime allocation or full native table capacity is established.",
+    "Any supplied target persistent key must be positive signed-16 (1..0x7fff) because native reader functions sign-extend WORD input before comparing DWORD row keys.",
+    "Only the 0x38-byte descriptor payload is synthesized. The external row index is not emitted or allocated.",
+    "This does not map source appearance conditions, selection, probability, profile construction, or runtime registration."
+  ]
+}

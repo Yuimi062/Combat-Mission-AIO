@@ -1,0 +1,53 @@
+{
+  "schema": "aio.cmx2.common-ammo.v1",
+  "source_title": "CMBS",
+  "target_title": "CMSF2",
+  "scope": "Two explicit existing-row reuse candidates, limited to terminal Ammo references in CMBS source vehicle 50 inventory; not a full Ammo crosswalk or runtime conversion.",
+  "bindings": [
+    {
+      "source_id": 64,
+      "target_id": 65,
+      "source_token": 92,
+      "target_token": 92,
+      "source_plus04_raw": 0,
+      "target_plus04_raw": 0,
+      "source_vehicle_id": 50,
+      "source_inventory_offset": "0x249C",
+      "source_inventory_slot": 0,
+      "source_count": 340
+    },
+    {
+      "source_id": 70,
+      "target_id": 71,
+      "source_token": 533,
+      "target_token": 533,
+      "source_plus04_raw": 0,
+      "target_plus04_raw": 0,
+      "source_vehicle_id": 50,
+      "source_inventory_offset": "0x249C",
+      "source_inventory_slot": 1,
+      "source_count": 160
+    }
+  ],
+  "evidence": [
+    "db/derived/equipment/cmbs_ammo_ghidra.json",
+    "db/derived/equipment/cmsf2_ammo_ghidra.json",
+    "db/derived/equipment/cmbs_ammo_class38_wave33.json",
+    "db/derived/materialized_vehicles/cmbs_stage2.json",
+    "analysis/porting_wave27_ammo_native.json",
+    "analysis/porting_wave27_ammo_initialization.json",
+    "analysis/porting_wave27_ammo_model_consumers.json",
+    "analysis/porting_wave27_ammo.md",
+    "analysis/porting_wave33_ammo_class38.md",
+    "analysis/porting_wave37_ammo481_identity.md"
+  ],
+  "limits": [
+    "Each captured 108-byte source row matches its target row byte-for-byte after the ordinal at +0x00; the output refers to existing CMSF2 rows and emits no record bytes or write intents.",
+    "Both rows have raw +0x04 equal to zero. The available evidence does not establish a positive Name reference or assign broader semantics to +0x04; zero is preserved and no display-name mapping is emitted.",
+    "The +0x10 tokens are equal and unique within the captured source and host Ammo ranges for these rows.",
+    "The +0x38 class-0 view and its nested secondary-0 view are byte-equal in the bounded source/host captures; this does not approve other class or secondary indices.",
+    "The source vehicle inventory link is limited to terminal IDs in source vehicle 50's first list at +0x249C. No packet-soldier reference, conditional replacement, global selector map, or other vehicle row is covered.",
+    "Historical 30mm labels and older BMP-2M host Ammo IDs are not used as identity evidence.",
+    "runtime_ready is false; this is a narrow native existing-row reference candidate, not full Ammo conversion or game validation."
+  ]
+}

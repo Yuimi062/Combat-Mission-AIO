@@ -1,0 +1,38 @@
+[
+  {
+    "nation_index": 0,
+    "side": 0,
+    "side_name": "Allied",
+    "string_id": 2401,
+    "name": "U.S. Army",
+    "resource_code": "usa",
+    "raw_va": "0x00C4E998",
+    "raw_offset": 8710552,
+    "evidence": "VERIFIED",
+    "source_ref": "cmbs_unpacked.exe: 0x00C4E998 + 0 * 0x22C (VA 0x00C4E998)"
+  },
+  {
+    "nation_index": 1,
+    "side": 1,
+    "side_name": "Axis",
+    "string_id": 2012,
+    "name": "Russian Army",
+    "resource_code": "russian",
+    "raw_va": "0x00C4EBC4",
+    "raw_offset": 8711108,
+    "evidence": "VERIFIED",
+    "source_ref": "cmbs_unpacked.exe: 0x00C4E998 + 1 * 0x22C (VA 0x00C4EBC4)"
+  },
+  {
+    "nation_index": 2,
+    "side": 0,
+    "side_name": "Allied",
+    "string_id": 2396,
+    "name": "Ukrainian Army",
+    "resource_code": "ukrainian",
+    "raw_va": "0x00C4EDF0",
+    "raw_offset": 8711664,
+    "evidence": "VERIFIED",
+    "source_ref": "cmbs_unpacked.exe: 0x00C4E998 + 2 * 0x22C (VA 0x00C4EDF0)"
+  }
+]

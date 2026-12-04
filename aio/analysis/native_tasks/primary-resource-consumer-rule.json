@@ -1,0 +1,86 @@
+{
+  "schema": "aio.primary-resource-consumer-rule.v1",
+  "record_domain": "native_resource_name_table_index",
+  "mapping_scope": "nonlocalized resource payload in the captured primary getter, wrapper/state, packet and fallback/emitter paths; reuse host-native asset variants",
+  "source": {
+    "program": "cmbs_unpacked.exe",
+    "name_base_va": "0x00D47AE4",
+    "accepted_index_count": 1258,
+    "fallback_entry": "0x006D2BD0",
+    "emitter_entry": "0x006D0ED0",
+    "name_initializer_entry": "0x006D3640",
+    "wrapper_entry": "0x005B9490",
+    "wrapper_cases": {
+      "24": {
+        "arg_eq_2": 25,
+        "arg_gt_2": 26
+      },
+      "27": {
+        "arg_eq_2": 28,
+        "arg_gt_2": 29
+      }
+    },
+    "footprint_sites": {
+      "parameter_3c": "0x006D316C",
+      "parameter_40": "0x006D3124",
+      "parameter_44_to_XMM2": "0x006D3157",
+      "parameter_48_to_XMM3": "0x006D314C",
+      "localization_byte_4c": "0x006D3697"
+    }
+  },
+  "target": {
+    "program": "CM Shock Force 2.exe",
+    "name_base_va": "0x00E24E24",
+    "accepted_index_count": 1264,
+    "fallback_entry": "0x006CA840",
+    "emitter_entry": "0x006C8B40",
+    "name_initializer_entry": "0x006CB2B0",
+    "wrapper_entry": "0x005B35E0",
+    "wrapper_cases": {
+      "26": {
+        "arg_eq_2": 27,
+        "arg_gt_2": 28
+      },
+      "29": {
+        "arg_eq_2": 30,
+        "arg_gt_2": 31
+      }
+    },
+    "footprint_sites": {
+      "parameter_3c": "0x006CADDC",
+      "parameter_40": "0x006CAD94",
+      "parameter_44_to_XMM2": "0x006CADC7",
+      "parameter_48_to_XMM3": "0x006CADBC",
+      "localization_byte_4c": "0x006CB307"
+    }
+  },
+  "stride_bytes": 84,
+  "name_window_bytes": 60,
+  "native_consumer_payload_bytes": 80,
+  "emission_parameter_offsets": [
+    60,
+    64,
+    68,
+    72
+  ],
+  "localization_flag_offset": 76,
+  "eligible_localization_flag_value": 0,
+  "localization_group_step": 17,
+  "generated_names_after_localization_header": 16,
+  "captured_registry_stage": "static_image_before_native_country_prefix_name_generation",
+  "wrapper_argument_partition": [
+    "arg_le_1",
+    "arg_eq_2",
+    "arg_gt_2"
+  ],
+  "wrapper_argument_coordinate": "signed caller stack argument loaded from post-getter ESP+0xC; not getter output2",
+  "zero_scope": "Both enclosing packet helpers return without enqueue/forward when identifier is zero; both wrapper variants leave zero unchanged.",
+  "geometry_limit": "The captured 84B window begins at the native name consumer. Physical record origin is not established by this rule. Bytes +50..+53 remain unclassified and are never copied or used to choose resource identity.",
+  "limits": [
+    "No claim of byte-identical CMBS/CMSF2 audio assets or variant populations.",
+    "Localized resources require their native generated-name stage and are excluded.",
+    "No target primary row index or complete host record is allocated here.",
+    "No runtime game validation; getter dispatch and existing host-native assets remain required conditions."
+  ],
+  "evidence_basis": "Captured from the shipped PE images at the stated VAs: the name-table getter, its wrapper/state helper, the packet helpers, the fallback/emitter paths and the localization initializer. Only entry addresses, strides, field offsets and wrapper case tables are carried; no table body is shipped."
+}

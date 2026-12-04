@@ -1,0 +1,762 @@
+{
+  "schema": "aio.pool_reference_catalog.v1",
+  "source_title": "CMBS",
+  "status": "CURATED_REFERENCE_UNVERIFIED",
+  "description": "Canonical reference input for the CMBS type_tag=3 pool remap producer. Carries ONLY human-curated display labels, the retained host-equivalent semantic substitution claims with their reason, and the three historical divergence claim rows (pool slots 55/69/73) that pack_builder records as provenance. It is never a source of pool membership or admission: those come from the CMBS capture, the Wave 25 grade crosswalk and the converted rows. Candidate lists for every other slot are deliberately omitted because no consumer reads them; the retired hand-maintained deployment fixture that once carried them is not reproduced here.",
+  "provenance": {
+    "authority": "human-curated cross-title substitution map; not a game table extract",
+    "retired_fixture": "a previously hand-maintained CMBS->CMSF2 deployment fixture of the same schema was the historical origin of these slots/reasons; it is not included and not required at build time",
+    "note": "host_equivalent_pools rows are the only applied content (slot mapping + reason). shadow 'name' entries are display-only labels. The only candidate rows retained are the three KNOWN_DIVERGENT_POOL_SLOTS (55/69/73) whose claims pack_builder reports as historical provenance and never applies."
+  },
+  "unverified_markers": {
+    "host_equivalent_equivalence_status": "UNVERIFIED_SEMANTIC_SUBSTITUTION",
+    "host_equivalent_evidence_grade": "FIXTURE_ONLY_UNVERIFIED",
+    "display_label_status": "FIXTURE_DISPLAY_LABEL_UNVERIFIED",
+    "note": "no native behavior, equipment, or candidate-set equivalence is claimed for any row in this catalog"
+  },
+  "host_pool": {
+    "va": "0x00AE0770",
+    "stride": 208,
+    "slots": 120,
+    "candidate_base": "0x00AE0780"
+  },
+  "host_equivalent_pools": [
+    {
+      "cmbs_pool_slot": 1,
+      "host_slot": 54,
+      "reason": "RU Heavy ATGM team (Kornet/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 2,
+      "host_slot": 82,
+      "reason": "RU Mortar battery (120mm/82mm) -> CMSF2 Heavy/Medium Mortar"
+    },
+    {
+      "cmbs_pool_slot": 3,
+      "host_slot": 82,
+      "reason": "RU Mortar battery on-map/off-map (120mm 2S34/2B11) -> CMSF2 Heavy/Medium Mortar (host_slot 82)"
+    },
+    {
+      "cmbs_pool_slot": 5,
+      "host_slot": 54,
+      "reason": "RU Heavy ATGM team (Kornet/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 17,
+      "host_slot": 112,
+      "reason": "RU SAM/MANPADS air defense -> CMSF2 SA-18/SA-16 Igla team"
+    },
+    {
+      "cmbs_pool_slot": 18,
+      "host_slot": 112,
+      "reason": "RU Air defense SAM/MANPADS -> CMSF2 SA-18/SA-16 Igla team (host_slot 112)"
+    },
+    {
+      "cmbs_pool_slot": 21,
+      "host_slot": 46,
+      "reason": "RU Light ATGM team (Metis-M/Metis) -> CMSF2 AT-13/AT-7/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 23,
+      "host_slot": 46,
+      "reason": "RU Light ATGM team (Metis-M/Metis) -> CMSF2 AT-13/AT-7/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 34,
+      "host_slot": 1,
+      "reason": "US Precision sniper rifle pool -> CMSF2 M110/M107 sniper pool"
+    },
+    {
+      "cmbs_pool_slot": 38,
+      "host_slot": 77,
+      "reason": "US Mortar on-map/off-map -> CMSF2 Medium Mortar on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 39,
+      "host_slot": 77,
+      "reason": "US Mortar on-map/off-map -> CMSF2 Medium Mortar on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 40,
+      "host_slot": 106,
+      "reason": "US Squad heavy weapon option (Javelin/M240L) -> CMSF2 Platoon Weapons antitank/mortar"
+    },
+    {
+      "cmbs_pool_slot": 41,
+      "host_slot": 106,
+      "reason": "US Squad heavy weapon option (Javelin/M240L) -> CMSF2 Platoon Weapons antitank/mortar"
+    },
+    {
+      "cmbs_pool_slot": 42,
+      "host_slot": 106,
+      "reason": "US Squad Javelin option -> CMSF2 Platoon Weapons antitank option"
+    },
+    {
+      "cmbs_pool_slot": 43,
+      "host_slot": 80,
+      "reason": "US Mortar on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 44,
+      "host_slot": 81,
+      "reason": "US Mortar on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 45,
+      "host_slot": 82,
+      "reason": "US Mortar caliber (120mm/81mm) -> CMSF2 Heavy/Medium Mortar"
+    },
+    {
+      "cmbs_pool_slot": 46,
+      "host_slot": 88,
+      "reason": "US Artillery/Mortar on-map/off-map -> CMSF2 on/off-map artillery (host_slot 88)"
+    },
+    {
+      "cmbs_pool_slot": 47,
+      "host_slot": 88,
+      "reason": "US Artillery/Mortar on-map/off-map -> CMSF2 on/off-map artillery (host_slot 88)"
+    },
+    {
+      "cmbs_pool_slot": 48,
+      "host_slot": 83,
+      "reason": "US Mortar on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 49,
+      "host_slot": 86,
+      "reason": "US Stryker Mortar on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 50,
+      "host_slot": 99,
+      "reason": "RU 82mm Mortar on-map/off-map (2B14) -> CMSF2 Medium Mortar on/off-map (host_slot 99)"
+    },
+    {
+      "cmbs_pool_slot": 51,
+      "host_slot": 99,
+      "reason": "RU 82mm Mortar on-map/off-map (2S24) -> CMSF2 Medium Mortar on/off-map (host_slot 99)"
+    },
+    {
+      "cmbs_pool_slot": 53,
+      "host_slot": 106,
+      "reason": "UA HQ command element -> CMSF2 Platoon HQ/weapons (host_slot 106)"
+    },
+    {
+      "cmbs_pool_slot": 58,
+      "host_slot": 54,
+      "reason": "UA Heavy ATGM team (Skif/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 59,
+      "host_slot": 46,
+      "reason": "UA Light ATGM team (Corsar/Metis) -> CMSF2 AT-13/AT-7/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 60,
+      "host_slot": 92,
+      "reason": "UA 120mm Mortar -> CMSF2 Heavy Mortar on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 61,
+      "host_slot": 92,
+      "reason": "UA 120mm Mortar on-map/off-map -> CMSF2 Heavy Mortar on/off-map (host_slot 92)"
+    },
+    {
+      "cmbs_pool_slot": 72,
+      "host_slot": 112,
+      "reason": "RU Mobile Air Defense (Strela-10/Tunguska) -> CMSF2 SA-18/SA-16 air defense"
+    },
+    {
+      "cmbs_pool_slot": 74,
+      "host_slot": 90,
+      "reason": "US Mortar on-map option -> CMSF2 on-map mortar"
+    },
+    {
+      "cmbs_pool_slot": 76,
+      "host_slot": 109,
+      "reason": "UA Infantry platoon options -> CMSF2 Platoon options (host_slot 109)"
+    },
+    {
+      "cmbs_pool_slot": 77,
+      "host_slot": 109,
+      "reason": "US Platoon Javelin option -> CMSF2 antitank option"
+    },
+    {
+      "cmbs_pool_slot": 78,
+      "host_slot": 12,
+      "reason": "US Grenade launcher option (XM25/M320) -> CMSF2 M32 MGL/M203 pool"
+    },
+    {
+      "cmbs_pool_slot": 79,
+      "host_slot": 106,
+      "reason": "US Infantry squad weapons -> CMSF2 Platoon weapons (host_slot 106)"
+    },
+    {
+      "cmbs_pool_slot": 87,
+      "host_slot": 12,
+      "reason": "US Grenade launcher option (XM25/M320) -> CMSF2 M32 MGL/M203 pool"
+    },
+    {
+      "cmbs_pool_slot": 88,
+      "host_slot": 106,
+      "reason": "US Infantry squad weapons -> CMSF2 Platoon weapons (host_slot 106)"
+    },
+    {
+      "cmbs_pool_slot": 89,
+      "host_slot": 106,
+      "reason": "US Infantry squad weapons -> CMSF2 Platoon weapons (host_slot 106)"
+    },
+    {
+      "cmbs_pool_slot": 90,
+      "host_slot": 106,
+      "reason": "US Infantry squad weapons -> CMSF2 Platoon weapons (host_slot 106)"
+    },
+    {
+      "cmbs_pool_slot": 91,
+      "host_slot": 12,
+      "reason": "RU Automatic grenade launcher (AGS-30/AGS-17) -> CMSF2 grenade launcher pool"
+    },
+    {
+      "cmbs_pool_slot": 92,
+      "host_slot": 109,
+      "reason": "US Forward Observer team options -> CMSF2 Platoon specialists (host_slot 109)"
+    },
+    {
+      "cmbs_pool_slot": 93,
+      "host_slot": 109,
+      "reason": "US Forward Observer team options -> CMSF2 Platoon specialists (host_slot 109)"
+    },
+    {
+      "cmbs_pool_slot": 94,
+      "host_slot": 88,
+      "reason": "RU Artillery on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 95,
+      "host_slot": 11,
+      "reason": "RU Off-map artillery battery options -> CMSF2 off-map artillery pool"
+    },
+    {
+      "cmbs_pool_slot": 96,
+      "host_slot": 11,
+      "reason": "RU Off-map artillery battery options -> CMSF2 off-map artillery pool"
+    },
+    {
+      "cmbs_pool_slot": 97,
+      "host_slot": 109,
+      "reason": "US Rifle platoon Standard/Antitank -> CMSF2 antitank option"
+    },
+    {
+      "cmbs_pool_slot": 98,
+      "host_slot": 98,
+      "reason": "US Off-map artillery battery options -> CMSF2 off-map artillery pool"
+    },
+    {
+      "cmbs_pool_slot": 99,
+      "host_slot": 112,
+      "reason": "RU MANPADS team (Igla-S/Igla) -> CMSF2 SA-18/SA-16 Igla team"
+    },
+    {
+      "cmbs_pool_slot": 100,
+      "host_slot": 112,
+      "reason": "RU MANPADS team (Igla-S/Igla) -> CMSF2 SA-18/SA-16 Igla team"
+    },
+    {
+      "cmbs_pool_slot": 101,
+      "host_slot": 112,
+      "reason": "RU MANPADS team (Igla-S/Igla) -> CMSF2 SA-18/SA-16 Igla team"
+    },
+    {
+      "cmbs_pool_slot": 102,
+      "host_slot": 3,
+      "reason": "US Squad MMG option (M240L/Standard) -> CMSF2 Standard/MMG pool"
+    },
+    {
+      "cmbs_pool_slot": 103,
+      "host_slot": 109,
+      "reason": "US Platoon Standard/Antitank -> CMSF2 antitank option"
+    },
+    {
+      "cmbs_pool_slot": 104,
+      "host_slot": 109,
+      "reason": "US Platoon Javelin option -> CMSF2 antitank option"
+    },
+    {
+      "cmbs_pool_slot": 105,
+      "host_slot": 91,
+      "reason": "US Mortar on-map/off-map -> CMSF2 on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 106,
+      "host_slot": 82,
+      "reason": "RU Mortar caliber (120mm/82mm) -> CMSF2 Heavy/Medium Mortar"
+    },
+    {
+      "cmbs_pool_slot": 107,
+      "host_slot": 11,
+      "reason": "RU Off-map artillery battery options -> CMSF2 off-map artillery pool (host_slot 11)"
+    },
+    {
+      "cmbs_pool_slot": 108,
+      "host_slot": 11,
+      "reason": "RU Off-map artillery battery options -> CMSF2 off-map artillery pool (host_slot 11)"
+    },
+    {
+      "cmbs_pool_slot": 109,
+      "host_slot": 54,
+      "reason": "RU Heavy ATGM team (Kornet/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 110,
+      "host_slot": 46,
+      "reason": "RU Light ATGM team (Metis-M/Metis) -> CMSF2 AT-13/AT-7/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 111,
+      "host_slot": 112,
+      "reason": "RU MANPADS team (Igla-S/Igla) -> CMSF2 SA-18/SA-16 Igla team"
+    },
+    {
+      "cmbs_pool_slot": 112,
+      "host_slot": 92,
+      "reason": "RU 120mm Mortar -> CMSF2 Heavy Mortar on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 113,
+      "host_slot": 92,
+      "reason": "RU 120mm Mortar on-map/off-map -> CMSF2 Heavy Mortar on/off-map (host_slot 92)"
+    },
+    {
+      "cmbs_pool_slot": 114,
+      "host_slot": 92,
+      "reason": "RU 120mm Mortar on-map/off-map -> CMSF2 Heavy Mortar on/off-map (host_slot 92)"
+    },
+    {
+      "cmbs_pool_slot": 115,
+      "host_slot": 99,
+      "reason": "RU 82mm Mortar -> CMSF2 Medium Mortar on/off-map"
+    },
+    {
+      "cmbs_pool_slot": 116,
+      "host_slot": 54,
+      "reason": "UA Heavy ATGM team (Skif/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 117,
+      "host_slot": 46,
+      "reason": "UA Light ATGM team (Corsar/Metis) -> CMSF2 AT-13/AT-7/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 118,
+      "host_slot": 92,
+      "reason": "RU 120mm Mortar off-map -> CMSF2 Heavy Mortar on/off-map (host_slot 92)"
+    },
+    {
+      "cmbs_pool_slot": 119,
+      "host_slot": 54,
+      "reason": "UA Heavy ATGM team (Skif/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team"
+    },
+    {
+      "cmbs_pool_slot": 120,
+      "host_slot": 54,
+      "reason": "UA Heavy ATGM team (Skif/Fagot) -> CMSF2 AT-14/AT-4C/AT-3D team (host_slot 54)"
+    }
+  ],
+  "shadow_pools": [
+    {
+      "cmbs_pool_slot": 4,
+      "shadow_pool_slot": 9004,
+      "candidates": [],
+      "name": "BRDM-2 (AT-5)"
+    },
+    {
+      "cmbs_pool_slot": 6,
+      "shadow_pool_slot": 9006,
+      "candidates": [],
+      "name": "HQ Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 7,
+      "shadow_pool_slot": 9007,
+      "candidates": [],
+      "name": "BTR"
+    },
+    {
+      "cmbs_pool_slot": 8,
+      "shadow_pool_slot": 9008,
+      "candidates": [],
+      "name": "MT-LBM"
+    },
+    {
+      "cmbs_pool_slot": 9,
+      "shadow_pool_slot": 9009,
+      "candidates": [],
+      "name": "Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 10,
+      "shadow_pool_slot": 9010,
+      "candidates": [],
+      "name": "Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 11,
+      "shadow_pool_slot": 9011,
+      "candidates": [],
+      "name": "HQ Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 12,
+      "shadow_pool_slot": 9012,
+      "candidates": [],
+      "name": "BMP"
+    },
+    {
+      "cmbs_pool_slot": 13,
+      "shadow_pool_slot": 9013,
+      "candidates": [],
+      "name": "BMP-3"
+    },
+    {
+      "cmbs_pool_slot": 14,
+      "shadow_pool_slot": 9014,
+      "candidates": [],
+      "name": "BMP-2"
+    },
+    {
+      "cmbs_pool_slot": 15,
+      "shadow_pool_slot": 9015,
+      "candidates": [],
+      "name": "HQ Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 16,
+      "shadow_pool_slot": 9016,
+      "candidates": [],
+      "name": "Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 19,
+      "shadow_pool_slot": 9019,
+      "candidates": [],
+      "name": "Main Battle Tank"
+    },
+    {
+      "cmbs_pool_slot": 20,
+      "shadow_pool_slot": 9020,
+      "candidates": [],
+      "name": "T-90"
+    },
+    {
+      "cmbs_pool_slot": 22,
+      "shadow_pool_slot": 9022,
+      "candidates": [],
+      "name": "T-72"
+    },
+    {
+      "cmbs_pool_slot": 24,
+      "shadow_pool_slot": 9024,
+      "candidates": [],
+      "name": "ATGM Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 25,
+      "shadow_pool_slot": 9025,
+      "candidates": [],
+      "name": "BRDM-2"
+    },
+    {
+      "cmbs_pool_slot": 26,
+      "shadow_pool_slot": 9026,
+      "candidates": [],
+      "name": "Tigr"
+    },
+    {
+      "cmbs_pool_slot": 27,
+      "shadow_pool_slot": 9027,
+      "candidates": [],
+      "name": "Forward Observer"
+    },
+    {
+      "cmbs_pool_slot": 28,
+      "shadow_pool_slot": 9028,
+      "candidates": [],
+      "name": "M2A3"
+    },
+    {
+      "cmbs_pool_slot": 29,
+      "shadow_pool_slot": 9029,
+      "candidates": [],
+      "name": "M7A3 BFIST"
+    },
+    {
+      "cmbs_pool_slot": 30,
+      "shadow_pool_slot": 9030,
+      "candidates": [],
+      "name": "M3A3"
+    },
+    {
+      "cmbs_pool_slot": 31,
+      "shadow_pool_slot": 9031,
+      "candidates": [],
+      "name": "Abrams"
+    },
+    {
+      "cmbs_pool_slot": 32,
+      "shadow_pool_slot": 9032,
+      "candidates": [],
+      "name": "M1126"
+    },
+    {
+      "cmbs_pool_slot": 33,
+      "shadow_pool_slot": 9033,
+      "candidates": [],
+      "name": "M1127"
+    },
+    {
+      "cmbs_pool_slot": 35,
+      "shadow_pool_slot": 9035,
+      "candidates": [],
+      "name": "HMMWV"
+    },
+    {
+      "cmbs_pool_slot": 36,
+      "shadow_pool_slot": 9036,
+      "candidates": [],
+      "name": "HMMWV"
+    },
+    {
+      "cmbs_pool_slot": 37,
+      "shadow_pool_slot": 9037,
+      "candidates": [],
+      "name": "Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 52,
+      "shadow_pool_slot": 9052,
+      "candidates": [],
+      "name": "Tigr"
+    },
+    {
+      "cmbs_pool_slot": 54,
+      "shadow_pool_slot": 9054,
+      "candidates": [],
+      "name": "HQ Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 55,
+      "shadow_pool_slot": 9055,
+      "candidates": [
+        {
+          "source_vehicle_id": 78,
+          "host_template_vehicle_id": 161,
+          "tier": 4,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 70,
+          "host_template_vehicle_id": 161,
+          "tier": 2,
+          "deliverable": true
+        }
+      ],
+      "name": "BTR"
+    },
+    {
+      "cmbs_pool_slot": 56,
+      "shadow_pool_slot": 9056,
+      "candidates": [],
+      "name": "BTR-70"
+    },
+    {
+      "cmbs_pool_slot": 57,
+      "shadow_pool_slot": 9057,
+      "candidates": [],
+      "name": "BTR-4E"
+    },
+    {
+      "cmbs_pool_slot": 62,
+      "shadow_pool_slot": 9062,
+      "candidates": [],
+      "name": "HQ Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 63,
+      "shadow_pool_slot": 9063,
+      "candidates": [],
+      "name": "BMP"
+    },
+    {
+      "cmbs_pool_slot": 64,
+      "shadow_pool_slot": 9064,
+      "candidates": [],
+      "name": "Recon"
+    },
+    {
+      "cmbs_pool_slot": 65,
+      "shadow_pool_slot": 9065,
+      "candidates": [],
+      "name": "BRDM-2"
+    },
+    {
+      "cmbs_pool_slot": 66,
+      "shadow_pool_slot": 9066,
+      "candidates": [],
+      "name": "Tank Destroyer"
+    },
+    {
+      "cmbs_pool_slot": 67,
+      "shadow_pool_slot": 9067,
+      "candidates": [],
+      "name": "Truck"
+    },
+    {
+      "cmbs_pool_slot": 68,
+      "shadow_pool_slot": 9068,
+      "candidates": [],
+      "name": "Forward Observer"
+    },
+    {
+      "cmbs_pool_slot": 69,
+      "shadow_pool_slot": 9069,
+      "candidates": [
+        {
+          "source_vehicle_id": 38,
+          "host_template_vehicle_id": 150,
+          "tier": 4,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 37,
+          "host_template_vehicle_id": 150,
+          "tier": 4,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 36,
+          "host_template_vehicle_id": 147,
+          "tier": 2,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 35,
+          "host_template_vehicle_id": 147,
+          "tier": 2,
+          "deliverable": true
+        }
+      ],
+      "name": "Main Battle Tank"
+    },
+    {
+      "cmbs_pool_slot": 70,
+      "shadow_pool_slot": 9070,
+      "candidates": [],
+      "name": "T-64"
+    },
+    {
+      "cmbs_pool_slot": 71,
+      "shadow_pool_slot": 9071,
+      "candidates": [],
+      "name": "BM Oplot"
+    },
+    {
+      "cmbs_pool_slot": 73,
+      "shadow_pool_slot": 9073,
+      "candidates": [
+        {
+          "source_vehicle_id": 70,
+          "host_template_vehicle_id": 161,
+          "tier": 4,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 62,
+          "host_template_vehicle_id": 157,
+          "tier": 4,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 61,
+          "host_template_vehicle_id": 151,
+          "tier": 2,
+          "deliverable": true
+        },
+        {
+          "source_vehicle_id": 59,
+          "host_template_vehicle_id": 151,
+          "tier": 0,
+          "deliverable": true
+        }
+      ],
+      "name": "Transport Vehicle"
+    },
+    {
+      "cmbs_pool_slot": 75,
+      "shadow_pool_slot": 9075,
+      "candidates": [],
+      "name": "BMP-3M"
+    },
+    {
+      "cmbs_pool_slot": 80,
+      "shadow_pool_slot": 9080,
+      "candidates": [],
+      "name": "M1130"
+    },
+    {
+      "cmbs_pool_slot": 81,
+      "shadow_pool_slot": 9081,
+      "candidates": [],
+      "name": "M1132"
+    },
+    {
+      "cmbs_pool_slot": 82,
+      "shadow_pool_slot": 9082,
+      "candidates": [],
+      "name": "M1126"
+    },
+    {
+      "cmbs_pool_slot": 83,
+      "shadow_pool_slot": 9083,
+      "candidates": [],
+      "name": "M1131"
+    },
+    {
+      "cmbs_pool_slot": 84,
+      "shadow_pool_slot": 9084,
+      "candidates": [],
+      "name": "M1127"
+    },
+    {
+      "cmbs_pool_slot": 85,
+      "shadow_pool_slot": 9085,
+      "candidates": [],
+      "name": "M1134"
+    },
+    {
+      "cmbs_pool_slot": 86,
+      "shadow_pool_slot": 9086,
+      "candidates": [],
+      "name": "M1129"
+    },
+    {
+      "cmbs_pool_slot": 121,
+      "shadow_pool_slot": 9121,
+      "candidates": []
+    },
+    {
+      "cmbs_pool_slot": 122,
+      "shadow_pool_slot": 9122,
+      "candidates": []
+    },
+    {
+      "cmbs_pool_slot": 123,
+      "shadow_pool_slot": 9123,
+      "candidates": []
+    },
+    {
+      "cmbs_pool_slot": 124,
+      "shadow_pool_slot": 9124,
+      "candidates": []
+    }
+  ]
+}

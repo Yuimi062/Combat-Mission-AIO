@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmx2-aio.internal/schemas/formation.schema.json",
+  "title": "CMX2 Formation Schema",
+  "description": "Normalized schema for CMX2 tactical formations per PLAN §2.6 and T1/T2 reports. Unknown fields must include evidence: UNKNOWN and explanation.",
+  "type": "object",
+  "$defs": {
+    "evidence_level": {
+      "type": "string",
+      "enum": ["VERIFIED", "INFERRED", "HYPOTHESIS", "UNKNOWN"]
+    },
+    "necessity_level": {
+      "type": "string",
+      "enum": ["REQUIRED", "OPTIONAL", "DERIVED", "UNUSED"]
+    },
+    "child_slot": {
+      "type": "object",
+      "properties": {
+        "slot_index": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "count": { "type": "integer", "minimum": 0 },
+        "type_tag": { "type": "integer" },
+        "type_name": { "type": "string" },
+        "target_id": { "type": "integer" },
+        "param1": { "type": "integer" },
+        "param2": { "type": "integer" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["slot_index", "count", "type_tag", "target_id", "evidence", "necessity"]
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5000,
+      "description": "1-based local formation slot index. The record head is +0x00 row id, +0x04 u16 persistent token, +0x08 echelon, +0x0C/+0x10 name indices in every title; the CMSF2 row id at +0x00 equals the slot index."
+    },
+    "source_title": {
+      "type": "string",
+      "enum": ["CMSF2", "CMCW", "CMBS", "CMBN", "CMRT", "CMFI", "CMFB"]
+    },
+    "source_version": {
+      "type": "string"
+    },
+    "token": {
+      "type": "object",
+      "description": "Global persistent formation token at +0x04 (u16, +0x06 padding). Serialized as u16 in .btt/.bts/saves.",
+      "properties": {
+        "value": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "echelon": {
+      "type": "object",
+      "description": "Military echelon tier at +0x08: 0=Fortification/TRP, 3=Group (CMFB Antitank/Mortar Group), 4=Battery/Flight, 5=Section/Squad, 6=Platoon, 7=Company, 8=Battalion/Regiment",
+      "properties": {
+        "value": { "type": "integer", "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+        "echelon_name": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "name_ref": {
+      "type": "object",
+      "description": "Prefix (+0x0C) and suffix (+0x10) references into the strings.txt Name dictionary.",
+      "properties": {
+        "prefix_idx": { "type": "integer", "minimum": 0 },
+        "suffix_idx": { "type": "integer", "minimum": 0 },
+        "prefix_text": { "type": "string" },
+        "suffix_text": { "type": "string" },
+        "full_name": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "string", "object"] },
+        "note": { "type": "string" }
+      },
+      "required": ["prefix_idx", "suffix_idx", "full_name", "evidence", "necessity"]
+    },
+    "side_code": {
+      "type": "object",
+      "description": "Faction/side code representation. A row may carry no side dword at all (CMSF2: +0x00 is the row id and +0x04 the token), in which case the side is inferred via the TOE hierarchy or the nation purchase context and the field stays UNKNOWN.",
+      "properties": {
+        "value": { "type": ["integer", "null"] },
+        "raw_words": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["evidence", "necessity", "note"]
+    },
+    "year": {
+      "type": "object",
+      "description": "Runtime service_period projection. The four values are the documented cross-title era relaxation (pack_contract.md §4.1, start_year 0 / end_year 100) or an explicit year.override; they are not decoded source dates. Source words are carried verbatim in source_words with source_word_semantics UNDECODED (the row's +0x14/+0x18 have no verified native date reader; purchase availability uses roster records).",
+      "properties": {
+        "start_month": { "type": "integer" },
+        "start_year": { "type": "integer" },
+        "end_month": { "type": "integer" },
+        "end_year": { "type": "integer" },
+        "f271_filter_code": { "type": "string" },
+        "source_words": {
+          "type": "object",
+          "description": "Raw DWORDs +0x14/+0x18/+0x1C/+0x20 behind the projection, carried verbatim.",
+          "properties": {
+            "offset_0x14": { "type": "integer" },
+            "offset_0x18": { "type": "integer" },
+            "offset_0x1C": { "type": "integer" },
+            "offset_0x20": { "type": "integer" }
+          },
+          "additionalProperties": true
+        },
+        "source_word_semantics": { "type": "string" },
+        "adaptation": { "type": "object" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "object"] },
+        "note": { "type": "string" }
+      },
+      "required": ["start_month", "start_year", "end_month", "end_year", "evidence", "necessity"]
+    },
+    "native_ratio": {
+      "type": "object",
+      "description": "Raw +0x20 ratio DWORD read by FUN_00725140 (result * value / 100, positive results clamped to >= 1). Carried verbatim; not a date.",
+      "properties": {
+        "value": { "type": "integer", "minimum": 0 },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "valid": {
+      "type": "object",
+      "description": "The byte at +0x1C that native code tests (0x005202E3 / 0x00582889); it is one byte of the +0x14..+0x20 availability group, not a dedicated boolean.",
+      "properties": {
+        "value": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "trailing_pair": {
+      "type": "object",
+      "description": "Two trailing DWORDs after the 17-slot child area (CMSF2 +0x178/+0x17C, read by FUN_00580670 / FUN_007238C0). Not an eighteenth slot; semantics undecoded, values raw.",
+      "properties": {
+        "offset_0x178": { "type": "integer" },
+        "offset_0x17C": { "type": "integer" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["offset_0x178", "offset_0x17C", "evidence", "necessity"]
+    },
+    "children17": {
+      "type": "object",
+      "description": "TO&E manifest of sub-unit slots at +0x24 (17 slots in CMSF2, words[9..93]; 26 slots in CMFB). The two dwords after the last slot (CMSF2 +0x178/+0x17C) are trailing data, not an extra slot.",
+      "properties": {
+        "active_count": { "type": "integer", "minimum": 0, "maximum": 26 },
+        "slots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/child_slot" },
+          "minItems": 17,
+          "maxItems": 26
+        },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "object"] },
+        "note": { "type": "string" }
+      },
+      "required": ["active_count", "slots", "evidence", "necessity"]
+    },
+    "evidence": { "$ref": "#/$defs/evidence_level" },
+    "necessity": { "$ref": "#/$defs/necessity_level" },
+    "source_ref": { "type": "string" },
+    "override": { "type": ["null", "boolean", "object"] },
+    "note": { "type": "string" }
+  },
+  "required": [
+    "id",
+    "source_title",
+    "token",
+    "echelon",
+    "name_ref",
+    "side_code",
+    "year",
+    "children17",
+    "evidence",
+    "necessity"
+  ],
+  "additionalProperties": false
+}

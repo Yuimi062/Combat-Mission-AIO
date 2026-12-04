@@ -1,0 +1,49 @@
+{
+  "schema": "aio.cmx2.personnel-static-descriptor-reuse.v1",
+  "source_title": "CMBS",
+  "target_title": "CMSF2",
+  "scope": "explicit native descriptor payload reuse bindings for source appearance result 2; this does not map appearance selection or complete personnel profiles",
+  "source_appearance_result_id": 2,
+  "bindings": [
+    {"source_descriptor_id": 1, "host_descriptor_id": 1},
+    {"source_descriptor_id": 2, "host_descriptor_id": 2},
+    {"source_descriptor_id": 4, "host_descriptor_id": 3},
+    {"source_descriptor_id": 5, "host_descriptor_id": 4},
+    {"source_descriptor_id": 7, "host_descriptor_id": 5},
+    {"source_descriptor_id": 9, "host_descriptor_id": 7},
+    {"source_descriptor_id": 10, "host_descriptor_id": 8},
+    {"source_descriptor_id": 11, "host_descriptor_id": 9},
+    {"source_descriptor_id": 12, "host_descriptor_id": 10},
+    {"source_descriptor_id": 14, "host_descriptor_id": 12},
+    {"source_descriptor_id": 16, "host_descriptor_id": 13},
+    {"source_descriptor_id": 17, "host_descriptor_id": 14},
+    {"source_descriptor_id": 18, "host_descriptor_id": 15},
+    {"source_descriptor_id": 19, "host_descriptor_id": 16},
+    {"source_descriptor_id": 20, "host_descriptor_id": 17},
+    {"source_descriptor_id": 21, "host_descriptor_id": 18},
+    {"source_descriptor_id": 22, "host_descriptor_id": 20},
+    {"source_descriptor_id": 23, "host_descriptor_id": 21},
+    {"source_descriptor_id": 24, "host_descriptor_id": 22},
+    {"source_descriptor_id": 25, "host_descriptor_id": 23},
+    {"source_descriptor_id": 26, "host_descriptor_id": 24},
+    {"source_descriptor_id": 27, "host_descriptor_id": 25},
+    {"source_descriptor_id": 28, "host_descriptor_id": 26},
+    {"source_descriptor_id": 29, "host_descriptor_id": 27}
+  ],
+  "unmapped": [
+    {"source_descriptor_id": 3, "reason": "No matching source resource name in the bounded host descriptor capture; no substitute is inferred."}
+  ],
+  "evidence": [
+    "analysis/porting_wave55_native_cmbs.json#/static_equipment_key_windows",
+    "analysis/porting_wave55_native_cmsf2.json#/host_static_equipment_key_windows",
+    "db/derived/infantry/cmbs_personnel_static_equipment_wave55.json#/source_appearance_rows/0/equipment_records",
+    "db/derived/infantry/cmbs_personnel_static_equipment_wave55.json#/host_descriptor_candidates/entries"
+  ],
+  "limits": [
+    "The captured windows are [u32 row index][0x38-byte payload] at stride 0x3c; leading indices and available next-row boundaries were checked for the bounded captures.",
+    "Each explicit binding has equal full 0x38-byte payload, matching resource name and prefix index, and matching captured 0x20-byte prefix label. The trailing DWORD at +0x38 is the next captured row index where a successor is available and is not part of the payload.",
+    "Consumers FUN_006A92D0/FUN_006A1720 and FUN_006B5E70/FUN_006ADFC0 also use the descriptor index scaled by (index*16-index)*4 = index*0x3c, consistent with the same row stride.",
+    "This maps descriptor IDs only. It does not map appearance result 2, its conditional selector routes, equipment probabilities, weapon-class conditions, prerequisite model IDs, or a complete personnel profile.",
+    "No target record bytes or write intents are emitted; runtime_ready remains false."
+  ]
+}

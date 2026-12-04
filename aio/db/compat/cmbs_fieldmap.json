@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CMX2_CMBS_Fieldmap_Specification",
+  "version": "1.0",
+  "source_title": {
+    "title": "CMBS",
+    "architecture": "x86 (32-bit PE32)",
+    "formation_stride_bytes": 376,
+    "formation_stride_hex": "0x178",
+    "formation_base_address": "0x00C13870",
+    "formation_reverse_lookup": "0x005CF7E0",
+    "vehicle_stride_bytes": 9896,
+    "vehicle_stride_hex": "0x26A8",
+    "vehicle_base_address": "0x00C4F020",
+    "nation_stride_bytes": 556,
+    "nation_stride_hex": "0x22C",
+    "nation_base_address": "0x00C4E998",
+    "nation_count": 3,
+    "token_band": "7000 ~ 7999",
+    "token_band_start": 7000
+  },
+  "target_host": {
+    "title": "CMSF2",
+    "version": "v2.13",
+    "architecture": "x86 (32-bit PE32)",
+    "formation_stride_bytes": 384,
+    "formation_stride_hex": "0x180",
+    "formation_base_address": "0x00C15CA8",
+    "vehicle_stride_bytes": 9464,
+    "vehicle_stride_hex": "0x24F8",
+    "vehicle_base_address": "0x00C63610"
+  },
+  "field_mappings": [
+    {
+      "runtime_field": "token",
+      "source_field": "token.value",
+      "raw_offset": "+0x04 / words[1] (VA 0x00C13874)",
+      "data_type": "uint16",
+      "conversion_rule": "7000 + formation_index",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Persistent Formation Token serialized as u16 in .btt/.bts/saves and deserialized via FUN_005cf7e0. Re-mapped into reserved dense band [7000, 7999] per pack_contract §3.2 avoiding native CMSF2 token collisions."
+    },
+    {
+      "runtime_field": "echelon",
+      "source_field": "echelon.value",
+      "raw_offset": "+0x08 / words[2] (VA 0x00C13878)",
+      "data_type": "uint32",
+      "conversion_rule": "passthrough",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Military echelon tier (8=Battalion, 7=Company, 6=Platoon, 5=Section, 4=Specialist/Battery/Flight, 0=TRP/Fortification). Validated by FUN_00583c30 / FUN_00583220."
+    },
+    {
+      "runtime_field": "display_name",
+      "source_field": "name_ref.full_name",
+      "raw_offset": "+0x0C..+0x10 / words[3..4] (VA 0x00C1387C)",
+      "data_type": "string",
+      "conversion_rule": "format_string",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "Looked up via prefix_idx (words[3]) and suffix_idx (words[4]) in CMBS_strings.txt Name dictionary."
+    },
+    {
+      "runtime_field": "side_hint",
+      "source_field": "side_code.value",
+      "raw_offset": "+0x18..+0x1C / words[6..7] (VA 0x00C13888)",
+      "data_type": "nullable_integer",
+      "conversion_rule": "resolve_or_null",
+      "evidence": "UNKNOWN",
+      "necessity": "INFERRED_DYNAMIC",
+      "note": "words[6..7] store weapon category, branch variant, and filter masks in CMBS. Allegiance (Blue vs Red) is established dynamically via TOE parent hierarchy or nation purchase context."
+    },
+    {
+      "runtime_field": "side_resolution",
+      "source_field": "side_code.evidence",
+      "raw_offset": "N/A",
+      "data_type": "string",
+      "conversion_rule": "static: inherit_from_toe_parent",
+      "evidence": "UNKNOWN",
+      "necessity": "REQUIRED",
+      "note": "Explicit resolution policy for unknown side_code. Middleware inherits faction/side from parent formation or nation selector."
+    },
+    {
+      "runtime_field": "year_range",
+      "source_field": "year",
+      "raw_offset": "+0x14 / words[5] (VA 0x00C13884)",
+      "data_type": "object",
+      "conversion_rule": "unrestrict_or_passthrough",
+      "evidence": "INFERRED",
+      "necessity": "REQUIRED",
+      "note": "words[5] encodes service year / variant tag. For cross-title import, start_year is relaxed to 0 and end_year to 100 to bypass CMSF2 2008-era scenario filter."
+    },
+    {
+      "runtime_field": "children17_host_ids",
+      "source_field": "children17.slots",
+      "raw_offset": "+0x24..+0x177 / words[9..93] (VA 0x00C13894)",
+      "data_type": "array_of_objects",
+      "conversion_rule": "remap_subunits_to_host",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "17 sub-unit slots of 5 DWORDs each in CMBS (count, type_tag, target_id, param1, param2). Sub-formations (type_tag=2) map target_id to host shadow token; unit templates (type_tag=3) reference template table 0x00AF4090 (stride 0xD0, 124 items); combat vehicles (type_tag=4) map target_id to host vehicle IDs (table 0x00C4F020, stride 0x26A8, 88 items); branch unit tables (type_tag=5..11)."
+    },
+    {
+      "runtime_field": "vehicle_record_stride",
+      "source_field": "vehicle_stride",
+      "raw_offset": "0x26A8 (9896 bytes)",
+      "data_type": "uint32",
+      "conversion_rule": "header_transcode_minus_0xD8",
+      "evidence": "VERIFIED",
+      "necessity": "REQUIRED",
+      "note": "CMBS vehicle record follows 0x26A8 standard. All core fields (+0x01CC strings, +0x01E4 physical, +0x0258 armor, +0x16C6 mounts, +0x255A token) are offset by +0xD8 (216B) compared to CMSF2 0x24F8."
+    },
+    {
+      "runtime_field": "caps",
+      "source_field": "capabilities",
+      "raw_offset": "N/A (Virtual Sidecar)",
+      "data_type": "array_of_strings",
+      "conversion_rule": "aggregate_tags",
+      "evidence": "INFERRED",
+      "necessity": "OPTIONAL",
+      "note": "Tactical capability tags: aps (Trophy, Arena, Iron Fist), lws (laser warning receiver), uav (tactical reconnaissance drone), smoke_generator."
+    }
+  ]
+}

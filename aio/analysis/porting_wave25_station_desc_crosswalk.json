@@ -1,0 +1,747 @@
+{
+  "schema": "cmx2.station_descriptor_crosswalk.v1",
+  "source_title": "CMBS",
+  "host_title": "CMSF2",
+  "table_geometry": {
+    "source_va": "0x00B94E44",
+    "source_stride": "0x1C",
+    "source_rows": 79,
+    "host_va": "0x00B8E774",
+    "host_stride": "0x1C",
+    "host_rows": 109,
+    "note": "both .rdata tables are byte-isomorphic per row; only the mapped columns are shipped, raw row bytes are not"
+  },
+  "statistics": {
+    "total_source_rows": 79,
+    "three_tier_counts": {
+      "EXACT": 62,
+      "FAMILY": 13,
+      "NO_MATCH": 4
+    },
+    "four_tier_counts": {
+      "EXACT": 49,
+      "HIGH": 21,
+      "LOW": 5,
+      "NO_MATCH": 4
+    },
+    "matched_rows": 75,
+    "unmatched_rows": 4
+  },
+  "crosswalk": [
+    {
+      "cmbs_desc_id": 0,
+      "host_desc_id": 0,
+      "class": 0,
+      "mount_family": 0,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 1,
+      "host_desc_id": 1,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 55,
+      "host_payload": 117,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 2,
+      "host_desc_id": 2,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 23,
+      "host_payload": 32,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 3,
+      "host_desc_id": 10,
+      "class": 3,
+      "mount_family": 37,
+      "cmbs_payload": 3,
+      "host_payload": 3,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 4,
+      "host_desc_id": 7,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 22,
+      "host_payload": 30,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 5,
+      "host_desc_id": 6,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 54,
+      "host_payload": 116,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 6,
+      "host_desc_id": 11,
+      "class": 3,
+      "mount_family": 37,
+      "cmbs_payload": 5,
+      "host_payload": 6,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 7,
+      "host_desc_id": 12,
+      "class": 2,
+      "mount_family": 35,
+      "cmbs_payload": 5,
+      "host_payload": 16,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 8,
+      "host_desc_id": 13,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 3,
+      "host_payload": 5,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 9,
+      "host_desc_id": 14,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 12,
+      "host_payload": 15,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 10,
+      "host_desc_id": 15,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 11,
+      "host_payload": 20,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 11,
+      "host_desc_id": 16,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 8,
+      "host_payload": 19,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 12,
+      "host_desc_id": 15,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 7,
+      "host_payload": 20,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 13,
+      "host_desc_id": 17,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 22,
+      "host_payload": 18,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 14,
+      "host_desc_id": 18,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 25,
+      "host_payload": 17,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 15,
+      "host_desc_id": 19,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 23,
+      "host_payload": 29,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 16,
+      "host_desc_id": 13,
+      "class": 2,
+      "mount_family": 37,
+      "cmbs_payload": 19,
+      "host_payload": 5,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 17,
+      "host_desc_id": 20,
+      "class": 1,
+      "mount_family": 37,
+      "cmbs_payload": 21,
+      "host_payload": 59,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 18,
+      "host_desc_id": 31,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 47,
+      "host_payload": 110,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 19,
+      "host_desc_id": 25,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 49,
+      "host_payload": 112,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 20,
+      "host_desc_id": 26,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 48,
+      "host_payload": 111,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 21,
+      "host_desc_id": 22,
+      "class": 1,
+      "mount_family": 37,
+      "cmbs_payload": 50,
+      "host_payload": 29,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 22,
+      "host_desc_id": 23,
+      "class": 1,
+      "mount_family": 35,
+      "cmbs_payload": 20,
+      "host_payload": 28,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 23,
+      "host_desc_id": 34,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 33,
+      "host_payload": 95,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 24,
+      "host_desc_id": 36,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 1,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 25,
+      "host_desc_id": 37,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 34,
+      "host_payload": 96,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 26,
+      "host_desc_id": 40,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 15,
+      "host_payload": 20,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 27,
+      "host_desc_id": 41,
+      "class": 1,
+      "mount_family": 34,
+      "cmbs_payload": 16,
+      "host_payload": 21,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 28,
+      "host_desc_id": 49,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 35,
+      "host_payload": 97,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 29,
+      "host_desc_id": 50,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 39,
+      "host_payload": 100,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 30,
+      "host_desc_id": 51,
+      "class": 1,
+      "mount_family": 34,
+      "cmbs_payload": 39,
+      "host_payload": 100,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 31,
+      "host_desc_id": 52,
+      "class": 1,
+      "mount_family": 34,
+      "cmbs_payload": 40,
+      "host_payload": 101,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 32,
+      "host_desc_id": 44,
+      "class": 1,
+      "mount_family": 33,
+      "cmbs_payload": 42,
+      "host_payload": 35,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 33,
+      "host_desc_id": 56,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 9,
+      "host_payload": 9,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 34,
+      "host_desc_id": 58,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 7,
+      "host_payload": 7,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 35,
+      "host_desc_id": 59,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 6,
+      "host_payload": 6,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 36,
+      "host_desc_id": 60,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 5,
+      "host_payload": 5,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 37,
+      "host_desc_id": 61,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 4,
+      "host_payload": 4,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 38,
+      "host_desc_id": 62,
+      "class": 6,
+      "mount_family": 5,
+      "cmbs_payload": 3,
+      "host_payload": 3,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 39,
+      "host_desc_id": 63,
+      "class": 6,
+      "mount_family": 6,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 40,
+      "host_desc_id": 64,
+      "class": 6,
+      "mount_family": 6,
+      "cmbs_payload": 1,
+      "host_payload": 1,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 41,
+      "host_desc_id": 65,
+      "class": 7,
+      "mount_family": 7,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 42,
+      "host_desc_id": 66,
+      "class": 7,
+      "mount_family": 8,
+      "cmbs_payload": 1,
+      "host_payload": 1,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 43,
+      "host_desc_id": 67,
+      "class": 9,
+      "mount_family": 10,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 44,
+      "host_desc_id": 68,
+      "class": 9,
+      "mount_family": 11,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 45,
+      "host_desc_id": 69,
+      "class": 14,
+      "mount_family": 17,
+      "cmbs_payload": 7500,
+      "host_payload": 7500,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 46,
+      "host_desc_id": 70,
+      "class": 14,
+      "mount_family": 17,
+      "cmbs_payload": 10750,
+      "host_payload": 10750,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 47,
+      "host_desc_id": 71,
+      "class": 14,
+      "mount_family": 17,
+      "cmbs_payload": 7000,
+      "host_payload": 7000,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 48,
+      "host_desc_id": 72,
+      "class": 14,
+      "mount_family": 17,
+      "cmbs_payload": 5000,
+      "host_payload": 5000,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 49,
+      "host_desc_id": 70,
+      "class": 14,
+      "mount_family": 17,
+      "cmbs_payload": 20000,
+      "host_payload": 10750,
+      "confidence": "FAMILY"
+    },
+    {
+      "cmbs_desc_id": 50,
+      "host_desc_id": 73,
+      "class": 8,
+      "mount_family": 22,
+      "cmbs_payload": 4,
+      "host_payload": 4,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 51,
+      "host_desc_id": 74,
+      "class": 8,
+      "mount_family": 22,
+      "cmbs_payload": 3,
+      "host_payload": 3,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 52,
+      "host_desc_id": 76,
+      "class": 8,
+      "mount_family": 13,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 53,
+      "host_desc_id": 77,
+      "class": 8,
+      "mount_family": 14,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 54,
+      "host_desc_id": 78,
+      "class": 8,
+      "mount_family": 32,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 55,
+      "host_desc_id": 79,
+      "class": 16,
+      "mount_family": 15,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 56,
+      "host_desc_id": 80,
+      "class": 16,
+      "mount_family": 16,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 57,
+      "host_desc_id": 81,
+      "class": 15,
+      "mount_family": 27,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 58,
+      "host_desc_id": null,
+      "class": 11,
+      "mount_family": 29,
+      "cmbs_payload": 1,
+      "host_payload": null,
+      "confidence": "NO_MATCH"
+    },
+    {
+      "cmbs_desc_id": 59,
+      "host_desc_id": null,
+      "class": 11,
+      "mount_family": 29,
+      "cmbs_payload": 2,
+      "host_payload": null,
+      "confidence": "NO_MATCH"
+    },
+    {
+      "cmbs_desc_id": 60,
+      "host_desc_id": null,
+      "class": 11,
+      "mount_family": 31,
+      "cmbs_payload": 3,
+      "host_payload": null,
+      "confidence": "NO_MATCH"
+    },
+    {
+      "cmbs_desc_id": 61,
+      "host_desc_id": null,
+      "class": 11,
+      "mount_family": 30,
+      "cmbs_payload": 4,
+      "host_payload": null,
+      "confidence": "NO_MATCH"
+    },
+    {
+      "cmbs_desc_id": 62,
+      "host_desc_id": 82,
+      "class": 12,
+      "mount_family": 24,
+      "cmbs_payload": 1,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 63,
+      "host_desc_id": 84,
+      "class": 10,
+      "mount_family": 23,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 64,
+      "host_desc_id": 86,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 2,
+      "host_payload": 2,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 65,
+      "host_desc_id": 87,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 1,
+      "host_payload": 1,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 66,
+      "host_desc_id": 88,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 67,
+      "host_desc_id": 89,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 3,
+      "host_payload": 4,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 68,
+      "host_desc_id": 90,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 4,
+      "host_payload": 5,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 69,
+      "host_desc_id": 91,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 5,
+      "host_payload": 6,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 70,
+      "host_desc_id": 92,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 6,
+      "host_payload": 7,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 71,
+      "host_desc_id": 93,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 7,
+      "host_payload": 8,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 72,
+      "host_desc_id": 94,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 8,
+      "host_payload": 9,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 73,
+      "host_desc_id": 95,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 9,
+      "host_payload": 10,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 74,
+      "host_desc_id": 96,
+      "class": 5,
+      "mount_family": 18,
+      "cmbs_payload": 10,
+      "host_payload": 11,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 75,
+      "host_desc_id": 105,
+      "class": 16,
+      "mount_family": 12,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 76,
+      "host_desc_id": 106,
+      "class": 16,
+      "mount_family": 3,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 77,
+      "host_desc_id": 107,
+      "class": 16,
+      "mount_family": 4,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    },
+    {
+      "cmbs_desc_id": 78,
+      "host_desc_id": 108,
+      "class": 9,
+      "mount_family": 9,
+      "cmbs_payload": 0,
+      "host_payload": 0,
+      "confidence": "EXACT"
+    }
+  ],
+  "limits": [
+    "This is a human-curated cross-title mapping table, not a game table extract; it carries no raw descriptor bytes.",
+    "A row whose confidence is not EXACT is not reused natively by vehicle_row_crosswalk.Gates.descriptor."
+  ]
+}

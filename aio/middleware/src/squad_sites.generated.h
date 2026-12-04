@@ -1,0 +1,73 @@
+// Generated from the authoritative CMSF2 v2.13 Ghidra decoded-instruction
+// scan of every operand whose constant falls inside the type-5 squad table
+// span [0x00B729D0, 0x00B73D5C]. No byte-pattern or heuristic scan is used.
+//
+// Native geometry (confirmed by an exact span read of the host image):
+//   125 rows x 0x28 at physical base 0x00B729D0. Row 0 is the empty row;
+//   every row i carries its own index at +0x00 (the invariant the union
+//   installer relies on), the persistent u16 token at +0x04, Name indices
+//   at +0x08/+0x0C, a formation-type byte at +0x18 and three team ids at
+//   +0x1C/+0x20/+0x24. The table ends at 0x00B73D58; the dword there is
+//   0x324D613A (the first dword of an unrelated
+//   NUL-terminated string), so no row field crosses into a neighbour table.
+//
+// Token scan (FUN_006d4ce0): MOV EAX,0x00B729D4 / CMP [EAX],ecx / ADD EAX,0x28
+// / INC EDX / CMP EAX,0x00B73D5C / JL, i.e. the bound is token base +
+// 125*0x28. The union installer maps that bound with the generic
+// at-or-past-the-end rule (delta 0x138C >= native_bytes 0x1388 ->
+// union + entry_count*0x28 + 4), so appended rows stay inside the scan
+// and the compare address itself is never dereferenced.
+//
+// The other scanners that address this table are FUN_007cbe00 / FUN_007d29f0
+// (token word/byte reads) and FUN_00727a60's serializer token read. All
+// captured operands are row-base or row-field reads with deltas 0x00, 0x04,
+// 0x08, 0x18, 0x1C or the scan end 0x138C; there is no row-count immediate
+// for this table and no consumer writes it. Register-relative field reads
+// (for example [row+0x20]) follow the retargeted row base and need no site.
+//
+// Explicitly excluded non-table operands in the same hex neighbourhood:
+//   0x007A54A4/0x007A54C1/0x007A5626... byte displacements 0xb729/0xb72c/
+//     0xb734 inside a heap object, not addresses;
+//   0x006DCA43 [EAX*4+0x00B73DC0], 0x006E2803 [EAX*4+0x00B73D80] and
+//     0x006E70E1 [EAX*4+0x00B73D7C] read float arrays after the scan bound;
+//   0x0069D655 CMP ESI,0x00B728B0 and 0x006D758E/0x006D7EE9/... are the
+//     preceding profile table (0x00B6CE50, 24 x 0x3C4) and its neighbours.
+//
+// Private rows are appended contiguously from row 125 at the same 0x28
+// stride; the installer rewrites each appended +0x00 to its union index
+// and allocates one zero guard row so a hypothetical next-row read stays
+// in the allocation. Valid rows remain 0..entry_count-1.
+#pragma once
+#include "native_table_rebase.h"
+
+namespace aio {
+inline constexpr uint32_t kPersonnelSquadNativeRows = 125;
+inline constexpr size_t kPersonnelSquadStride = 0x28;
+inline constexpr uint32_t kPersonnelSquadScanEndDelta = 0x138C;
+
+inline constexpr NativeTableOperandSite kPersonnelSquadOperandSites[] = {
+    {0x0011F101, 3, 7, 0x0, {0x8D, 0x0C, 0xC5, 0xD0, 0x29, 0xB7, 0x00}}, // VA 0051F101 LEA ECX, [EAX*0x8 + 0xb729d0] [physical row base (+0x00 index)]
+    {0x001CA34D, 3, 7, 0x0, {0x8D, 0x0C, 0xC5, 0xD0, 0x29, 0xB7, 0x00}}, // VA 005CA34D LEA ECX, [EAX*0x8 + 0xb729d0] [physical row base (+0x00 index)]
+    {0x002D4CE2, 1, 5, 0x4, {0xB8, 0xD4, 0x29, 0xB7, 0x00}}, // VA 006D4CE2 MOV EAX, 0xb729d4 [u16 persistent token (+0x04)]
+    {0x002D4CEF, 1, 5, 0x138C, {0x3D, 0x5C, 0x3D, 0xB7, 0x00}}, // VA 006D4CEF CMP EAX, 0xb73d5c [token-scan end (token base + 125*0x28)]
+    {0x002D4E4D, 2, 6, 0x1C, {0x8D, 0x86, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D4E4D LEA EAX, [ESI + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D4ED6, 2, 7, 0x18, {0x80, 0xB8, 0xE8, 0x29, 0xB7, 0x00, 0x00}}, // VA 006D4ED6 CMP byte ptr [EAX + 0xb729e8], 0x0 [formation-type byte (+0x18)]
+    {0x002D54A5, 3, 7, 0x8, {0x8D, 0x0C, 0xC5, 0xD8, 0x29, 0xB7, 0x00}}, // VA 006D54A5 LEA ECX, [EAX*0x8 + 0xb729d8] [Name index pair start (+0x08)]
+    {0x002D54CB, 3, 7, 0x8, {0x8D, 0x0C, 0xC5, 0xD8, 0x29, 0xB7, 0x00}}, // VA 006D54CB LEA ECX, [EAX*0x8 + 0xb729d8] [Name index pair start (+0x08)]
+    {0x002D54FF, 3, 7, 0x1C, {0x8D, 0x3C, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D54FF LEA EDI, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D5570, 3, 7, 0x1C, {0x8D, 0x04, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D5570 LEA EAX, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D5715, 3, 7, 0x1C, {0x8D, 0x2C, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D5715 LEA EBP, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D57A7, 3, 7, 0x1C, {0x8D, 0x3C, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D57A7 LEA EDI, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D60F5, 3, 7, 0x1C, {0x8D, 0x14, 0xCD, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D60F5 LEA EDX, [ECX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x002D9C70, 3, 7, 0x1C, {0x8D, 0x34, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 006D9C70 LEA ESI, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x00323713, 4, 8, 0x8, {0x0F, 0x10, 0x04, 0xC5, 0xD8, 0x29, 0xB7, 0x00}}, // VA 00723713 MOVUPS XMM0, xmmword ptr [EAX*0x8 + 0xb729d8] [Name index pair start (+0x08)]
+    {0x00324D7C, 3, 7, 0x1C, {0x8D, 0x1C, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 00724D7C LEA EBX, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x00325677, 3, 7, 0x1C, {0x8D, 0x34, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 00725677 LEA ESI, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x00325EEE, 3, 7, 0x1C, {0x8D, 0x34, 0xC5, 0xEC, 0x29, 0xB7, 0x00}}, // VA 00725EEE LEA ESI, [EAX*0x8 + 0xb729ec] [team slot ids start (+0x1C)]
+    {0x00327AA6, 3, 7, 0x4, {0x8B, 0x2C, 0xC5, 0xD4, 0x29, 0xB7, 0x00}}, // VA 00727AA6 MOV EBP, dword ptr [EAX*0x8 + 0xb729d4] [u16 persistent token (+0x04)]
+    {0x003CC1EF, 4, 8, 0x4, {0x0F, 0xB7, 0x04, 0xC5, 0xD4, 0x29, 0xB7, 0x00}}, // VA 007CC1EF MOVZX EAX, word ptr [EAX*0x8 + 0xb729d4] [u16 persistent token (+0x04)]
+    {0x003D2A3C, 4, 8, 0x4, {0x0F, 0xB7, 0x04, 0xC5, 0xD4, 0x29, 0xB7, 0x00}}, // VA 007D2A3C MOVZX EAX, word ptr [EAX*0x8 + 0xb729d4] [u16 persistent token (+0x04)]
+    {0x003D2C39, 1, 5, 0x4, {0xB8, 0xD4, 0x29, 0xB7, 0x00}}, // VA 007D2C39 MOV EAX, 0xb729d4 [u16 persistent token (+0x04)]
+    {0x003D2C48, 1, 5, 0x138C, {0x3D, 0x5C, 0x3D, 0xB7, 0x00}}, // VA 007D2C48 CMP EAX, 0xb73d5c [token-scan end (token base + 125*0x28)]
+};
+} // namespace aio

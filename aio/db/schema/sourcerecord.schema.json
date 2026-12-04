@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmx2-aio.internal/schemas/sourcerecord.schema.json",
+  "title": "CMX2 SourceRecord Schema",
+  "description": "Schema for raw forensic data records extracted from game executables and data files. Represents immutable audit trail and forensic evidence per PLAN §2.6.",
+  "type": "object",
+  "properties": {
+    "source_title": {
+      "type": "string",
+      "description": "Source title identifier (e.g. CMSF2, CMCW, CMBS, CMBN, CMRT, CMFI, CMFB)",
+      "enum": [
+        "CMSF2",
+        "CMCW",
+        "CMBS",
+        "CMBN",
+        "CMRT",
+        "CMFI",
+        "CMFB"
+      ]
+    },
+    "source_version": {
+      "type": "string",
+      "description": "Optional declared release label; recorded evidence only, never an acceptance gate (the shipped binary is not version-detected)"
+    },
+    "entity_type": {
+      "type": "string",
+      "description": "Category of entity extracted",
+      "enum": [
+        "formation",
+        "vehicle",
+        "weapon",
+        "ammo",
+        "soldier",
+        "dictionary",
+        "asset"
+      ]
+    },
+    "source_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Original 0-based or 1-based index in the source table"
+    },
+    "raw_va": {
+      "type": "string",
+      "pattern": "^0x[0-9A-Fa-f]{8}$",
+      "description": "Virtual Address (VA) in the source executable"
+    },
+    "raw_offset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Byte offset in the source binary file"
+    },
+    "raw_size": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Byte length of the raw record"
+    },
+    "raw_bytes": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]*$",
+      "description": "Hexadecimal string encoding the raw binary bytes"
+    },
+    "evidence": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "INFERRED",
+        "HYPOTHESIS",
+        "UNKNOWN"
+      ],
+      "description": "Evidence classification per CMX2 engineering doctrine"
+    },
+    "extracted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 extraction timestamp"
+    },
+    "extractor": {
+      "type": "string",
+      "description": "Tool / script that performed the extraction"
+    },
+    "note": {
+      "type": "string",
+      "description": "Forensic notes or observations"
+    }
+  },
+  "required": [
+    "source_title",
+    "entity_type",
+    "source_index",
+    "raw_va",
+    "raw_offset",
+    "raw_size",
+    "raw_bytes",
+    "evidence",
+    "extracted_at"
+  ],
+  "additionalProperties": false
+}

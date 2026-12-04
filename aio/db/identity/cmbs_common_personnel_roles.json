@@ -1,0 +1,33 @@
+{
+  "schema": "aio.cmx2.common-personnel-roles.v1",
+  "source_title": "CMBS",
+  "target_title": "CMSF2",
+  "scope": "one explicit Soldier class descriptor alias; reuse the existing CMSF2 native row",
+  "bindings": {
+    "soldier_class_0x6c": [
+      {
+        "source_index": 9,
+        "host_index": 9,
+        "source_name_index": 332,
+        "host_name_index": 345,
+        "binding_kind": "native_host_reuse"
+      }
+    ]
+  },
+  "evidence": [
+    "analysis/porting_wave55_native_cmbs.json#/template_index_0x6c_domain_consumer_rows/entries/7",
+    "analysis/porting_wave55_native_cmsf2.json#/template_index_0x6c_domain_consumer_rows/entries/9",
+    "analysis/porting_wave55_native_cmbs.json#/template_index_0x6c_configuration_key_windows",
+    "analysis/porting_wave55_native_cmsf2.json#/template_index_0x6c_configuration_key_windows",
+    "analysis/porting_wave55_native_cmbs.json#/template_row0_reference_functions/functions",
+    "analysis/porting_wave55_native_cmsf2.json#/template_row0_reference_functions/functions",
+    "db/dictionaries/cmbs_names.json#/332",
+    "db/dictionaries/cmsf2_names.json#/345"
+  ],
+  "limits": [
+    "Only source Soldier class index 9 maps to host index 9; no other index is inferred.",
+    "The two leading DWORDs remain title-local Name indices and are not copied into the host row.",
+    "This is an identity/reuse binding only; it emits no target row bytes or write intents and does not make a personnel profile runtime-ready.",
+    "Captured 0x6c windows and reader-observed index sets are bounded evidence, not a claim about physical table capacity."
+  ]
+}

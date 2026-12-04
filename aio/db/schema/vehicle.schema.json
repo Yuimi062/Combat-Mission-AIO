@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmx2-aio.internal/schemas/vehicle.schema.json",
+  "title": "CMX2 Vehicle Schema",
+  "description": "Normalized schema for CMX2 combat vehicles per PLAN §2.6 and T4 report. Unknown/unverified fields must include evidence: HYPOTHESIS or UNKNOWN.",
+  "type": "object",
+  "$defs": {
+    "evidence_level": {
+      "type": "string",
+      "enum": ["VERIFIED", "INFERRED", "HYPOTHESIS", "UNKNOWN"]
+    },
+    "necessity_level": {
+      "type": "string",
+      "enum": ["REQUIRED", "OPTIONAL", "DERIVED", "UNUSED"]
+    },
+    "field_base": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "number", "string", "object"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "0-based vehicle index (0 = Null Vehicle, 1..179 in CMSF2, 1..270 in CMFB)"
+    },
+    "source_title": {
+      "type": "string",
+      "enum": ["CMSF2", "CMCW", "CMBS", "CMBN", "CMRT", "CMFI", "CMFB"]
+    },
+    "source_version": {
+      "type": "string"
+    },
+    "token": {
+      "type": "object",
+      "description": "3D model and asset token embedded at +0x2482 (64 ASCII chars, e.g. m1a1, stryker-icv-mk19)",
+      "properties": {
+        "value": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "string"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "subtype": {
+      "type": "object",
+      "description": "Vehicle movement / mobility class code (+0x0004)",
+      "properties": {
+        "value": { "type": "integer" },
+        "class_name": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "override": { "type": ["null", "boolean", "integer"] },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "header_reserved": {
+      "type": "object",
+      "description": "Header padding / reserved block (+0x0008..+0x00EC, 228 bytes in CMSF2, expanded by 216B in CMBS/WWII)",
+      "properties": {
+        "byte_length": { "type": "integer" },
+        "raw_hex_preview": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["byte_length", "evidence", "necessity"]
+    },
+    "status_mask": {
+      "type": "object",
+      "description": "Vehicle display and loading condition mask (+0x00F0)",
+      "properties": {
+        "value": { "type": "integer" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "name_strings": {
+      "type": "object",
+      "description": "String table references for UI presentation (+0x00F4..+0x0104)",
+      "properties": {
+        "model_name_id": { "type": "integer" },
+        "family_name_id": { "type": "integer" },
+        "qualifier_id": { "type": "integer" },
+        "category_full_id": { "type": "integer" },
+        "category_short_id": { "type": "integer" },
+        "model_name": { "type": "string" },
+        "family_name": { "type": "string" },
+        "qualifier": { "type": "string" },
+        "category_full": { "type": "string" },
+        "category_short": { "type": "string" },
+        "display_name": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["model_name_id", "family_name_id", "display_name", "evidence", "necessity"]
+    },
+    "faction_id": {
+      "type": "object",
+      "description": "Allegiance/nation code (+0x0108, e.g. 10=Blue, 9=Red)",
+      "properties": {
+        "value": { "type": "integer" },
+        "faction_name": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "physical": {
+      "type": "object",
+      "description": "Physical, mobility and dimension metrics (+0x010C..+0x017F)",
+      "properties": {
+        "weight_tonnes": { "type": "number" },
+        "length_m": { "type": "number" },
+        "width_m": { "type": "number" },
+        "height_m": { "type": "number" },
+        "ground_clearance_m": { "type": "number" },
+        "turning_radius_param": { "type": "number" },
+        "crew_count": { "type": "integer" },
+        "passenger_capacity": { "type": "integer" },
+        "max_forward_speed": { "type": "number" },
+        "max_reverse_speed": { "type": "number" },
+        "base_points": { "type": "integer" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["weight_tonnes", "length_m", "width_m", "height_m", "crew_count", "passenger_capacity", "evidence", "necessity"]
+    },
+    "subsystems_armor": {
+      "type": "object",
+      "description": "14-element subsystem and armor array (+0x0180..+0x0538, stride 0x44 = 68B)",
+      "properties": {
+        "count": { "type": "integer", "enum": [14] },
+        "stride": { "type": "integer", "enum": [68] },
+        "entries": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["count", "stride", "entries", "evidence", "necessity"]
+    },
+    "crew_stations": {
+      "type": "object",
+      "description": "31-element crew seating and optic stations array (+0x0538..+0x128A, stride 0x6E = 110B)",
+      "properties": {
+        "count": { "type": "integer", "enum": [31] },
+        "stride": { "type": "integer", "enum": [110] },
+        "entries": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["count", "stride", "entries", "evidence", "necessity"]
+    },
+    "avionics_comm": {
+      "type": "object",
+      "description": "Avionics, comms, smoke discharger parameters (+0x128A..+0x15EE, 868B)",
+      "properties": {
+        "byte_length": { "type": "integer", "enum": [868] },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["byte_length", "evidence", "necessity"]
+    },
+    "weapon_mounts": {
+      "type": "object",
+      "description": "20-element weapon mount array (+0x15EE..+0x1F26, stride 0x76 = 118B)",
+      "properties": {
+        "count": { "type": "integer", "enum": [20] },
+        "stride": { "type": "integer", "enum": [118] },
+        "entries": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["count", "stride", "entries", "evidence", "necessity"]
+    },
+    "combat_ready_flag": {
+      "type": "object",
+      "description": "Combat readiness flag verified by FUN_0051f040 (+0x1F26)",
+      "properties": {
+        "value": { "type": "integer" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["value", "evidence", "necessity"]
+    },
+    "ammo_storage": {
+      "type": "object",
+      "description": "Ammunition capacity and stowage table (+0x1F2C..+0x2480, 1364B)",
+      "properties": {
+        "byte_length": { "type": "integer", "enum": [1364] },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["byte_length", "evidence", "necessity"]
+    },
+    "dates_and_rarity": {
+      "type": "object",
+      "description": "Service window, rarity tier and damage threshold (+0x24BC..+0x24F7)",
+      "properties": {
+        "start_month": { "type": "integer" },
+        "start_year": { "type": "integer" },
+        "rarity_tier": { "type": "integer" },
+        "damage_threshold": { "type": "number" },
+        "evidence": { "$ref": "#/$defs/evidence_level" },
+        "necessity": { "$ref": "#/$defs/necessity_level" },
+        "source_ref": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["start_month", "start_year", "rarity_tier", "evidence", "necessity"]
+    },
+    "evidence": { "$ref": "#/$defs/evidence_level" },
+    "necessity": { "$ref": "#/$defs/necessity_level" },
+    "source_ref": { "type": "string" },
+    "override": { "type": ["null", "boolean", "object"] },
+    "note": { "type": "string" }
+  },
+  "required": [
+    "id",
+    "source_title",
+    "token",
+    "subtype",
+    "header_reserved",
+    "status_mask",
+    "name_strings",
+    "faction_id",
+    "physical",
+    "subsystems_armor",
+    "crew_stations",
+    "avionics_comm",
+    "weapon_mounts",
+    "combat_ready_flag",
+    "ammo_storage",
+    "dates_and_rarity",
+    "evidence",
+    "necessity"
+  ],
+  "additionalProperties": false
+}
