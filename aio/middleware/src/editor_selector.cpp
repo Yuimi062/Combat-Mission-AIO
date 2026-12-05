@@ -2283,21 +2283,27 @@ int EditorSelector::CMBSCategoryTabCreatedQB(uint32_t mask_cell_va) {
     if (category == 1u) s_cmbs_declared_category_mask[nation] = 0u;
 
     const uint32_t native_mask = *reinterpret_cast<volatile uint32_t*>(mask_cell_va);
-    int32_t bs_nation = -1;
-    int32_t proxy_nation = -1;
-    if (!QBAdapter::Instance().IsManualPurchaseBlackSea(&bs_nation, &proxy_nation) ||
-        nation != static_cast<uint32_t>(proxy_nation)) {
+    int32_t bs_slots[2] = { -1, -1 };
+    const size_t bs_slot_count =
+        QBAdapter::Instance().CollectManualPurchaseBsSlotsForProxyNation(nation, bs_slots);
+    if (bs_slot_count == 0u) {
         return (native_mask >= 1u) ? 1 : 0;
     }
 
-    const int32_t bs_slot_i = QBAdapter::BsNationToHostSlot(bs_nation);
-    if (bs_slot_i < 0) return (native_mask >= 1u) ? 1 : 0;
-    const uint32_t bs_slot = static_cast<uint32_t>(bs_slot_i);
-
+    // Union across all configured CMBS sides sharing this proxy_nation slot so
+    // the dense vector of category controls created in FUN_00584470 remains
+    // identical across the entire QB editor session (CreatedQB == PresentQB).
     self.ReconcileAIOEntryCells();
-    const bool has_items = self.HasCMBSPurchaseTreeItems(bs_slot, category) ||
-                           self.HasCMBSTeamTreeItems(bs_slot, category) ||
-                           self.HasCMBSVehicleTreeItems(bs_slot, category);
+    bool has_items = false;
+    for (size_t i = 0; i < bs_slot_count; ++i) {
+        const uint32_t bs_slot = static_cast<uint32_t>(bs_slots[i]);
+        if (self.HasCMBSPurchaseTreeItems(bs_slot, category) ||
+            self.HasCMBSTeamTreeItems(bs_slot, category) ||
+            self.HasCMBSVehicleTreeItems(bs_slot, category)) {
+            has_items = true;
+            break;
+        }
+    }
     if (has_items) s_cmbs_declared_category_mask[nation] |= (1u << category);
     return (native_mask >= 1u || has_items) ? 1 : 0;
 }
@@ -2306,10 +2312,8 @@ int EditorSelector::CMBSCategoryTabPresentQB(uint32_t mask_cell_va, int native_m
     uint32_t nation = 0, category = 0;
     if (!DecodeCMBSMaskCell(mask_cell_va, nation, category)) return native_mask >= 1 ? 1 : 0;
     if (native_mask >= 1) return 1; // QB native tab: mask >= 1
-    int32_t bs_nation = -1;
-    int32_t proxy_nation = -1;
-    if (!QBAdapter::Instance().IsManualPurchaseBlackSea(&bs_nation, &proxy_nation) ||
-        nation != static_cast<uint32_t>(proxy_nation)) {
+    int32_t bs_slots[2] = { -1, -1 };
+    if (QBAdapter::Instance().CollectManualPurchaseBsSlotsForProxyNation(nation, bs_slots) == 0u) {
         return 0;
     }
     return (s_cmbs_declared_category_mask[nation] >> category) & 1u ? 1 : 0;
@@ -2437,7 +2441,16 @@ int EditorSelector::CMBSCategoryTabApplied(uint32_t entry_va, int native_flag, v
             bool is_bs_cell = false;
             uint32_t bs_slot = nation;
             ResolvePackCellContext(nation, is_bs_cell, bs_slot);
-            const bool hide = is_bs_cell && !self.CategoryTabWantedForPack(bs_slot, category);
+            bool hide = false;
+            if (is_bs_cell) {
+                hide = !self.CategoryTabWantedForPack(bs_slot, category);
+            } else if (self.IsQBManualPurchaseActive()) {
+                const uint32_t native_mask = *reinterpret_cast<volatile uint32_t*>(mask_cell_va);
+                if (native_mask == 0u &&
+                    (((s_cmbs_declared_category_mask[nation] >> category) & 1u) != 0u)) {
+                    hide = true;
+                }
+            }
             const unsigned want = hide ? 0u : 1u;
             if (*reinterpret_cast<unsigned char*>(static_cast<char*>(control) + 0x1eu) != want) {
                 typedef void (__thiscall *FnSetVisible)(void*, int);

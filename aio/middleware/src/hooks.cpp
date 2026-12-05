@@ -5283,6 +5283,8 @@ static bool AppendShadowRootToCell(uintptr_t vec, void* node) {
     return true;
 }
 
+static thread_local bool s_in_hk13_shadow_build = false;
+
 extern "C" void __cdecl HK13_InjectShadowFormations(uintptr_t context, uint32_t secondary_key,
                                                     uint32_t primary_key, uint32_t variant,
                                                     uint32_t flag, uintptr_t vehicle_avail) {
@@ -5323,8 +5325,8 @@ extern "C" void __cdecl HK13_InjectShadowFormations(uintptr_t context, uint32_t 
     } else if (is_qb_setup_probe) {
         return; // FUN_00670e90 temporary probe context; the Black Sea grid does not need rebuilding
     } else if (is_qb_manual) {
-        if (!QBAdapter::Instance().IsManualPurchaseBlackSea(&qb_bs_nation, &qb_proxy_nation)) {
-            return; // native QB side; leave it alone
+        if (!QBAdapter::Instance().HasAnyManualPurchaseBlackSea()) {
+            return; // neither QB side is Black Sea; leave it alone
         }
     }
 
@@ -5354,7 +5356,24 @@ extern "C" void __cdecl HK13_InjectShadowFormations(uintptr_t context, uint32_t 
     std::vector<std::vector<void*>> standalone_formations;
     std::vector<std::vector<void*>> standalone_teams;
     std::vector<std::vector<void*>> standalone_vehicles;
+    struct ScopedHk13PrebuildGuard {
+        bool prev;
+        explicit ScopedHk13PrebuildGuard(bool active)
+            : prev(s_in_hk13_shadow_build) {
+            s_in_hk13_shadow_build = active;
+        }
+        ~ScopedHk13PrebuildGuard() {
+            s_in_hk13_shadow_build = prev;
+        }
+    };
+    ScopedHk13PrebuildGuard hk13_prebuild_guard(true);
     if (is_autogen) {
+        // Invalidate prior private pool state and clear old standalone purchase
+        // TOENode vectors BEFORE RebuildForDb, leaving the 120 native pool
+        // candidate vectors (+0x35714) intact for dependency checks and runtime
+        // native pool selection.
+        DbPrivatePoolRegistry::Instance().BeginInvalidateDb(db);
+        QBAdapter::Instance().ClearStandalonePurchaseNodes(s_host_base, context);
         standalone_formations.resize(16);
         standalone_teams.resize(16);
         standalone_vehicles.resize(16);
@@ -16099,6 +16118,11 @@ static uint32_t __fastcall HK_SF01_Detour(uint8_t* node, void* /*edx*/,
     if (QBAdapter::Instance().IsInAutoGen()) {
         if (!QBAdapter::Instance().IsAutoGenBlackSeaActive(&bs_nation, nullptr)) {
             bs_nation = -1;
+        }
+    } else if (s_in_hk13_shadow_build) {
+        if (node != nullptr && IsReadableAddressRange(reinterpret_cast<uintptr_t>(node), 0x18u)) {
+            const uint32_t host_nation = *reinterpret_cast<const uint32_t*>(node + 0x10u);
+            bs_nation = HostNationSlotToBsNation(host_nation);
         }
     } else if (EditorSelector::Instance().IsQBManualPurchaseActive()) {
         if (!QBAdapter::Instance().IsManualPurchaseBlackSea(&bs_nation, nullptr)) {

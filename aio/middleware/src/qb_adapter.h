@@ -69,22 +69,27 @@ public:
     bool IsInAutoGen() const { return m_auto_gen_depth > 0; }
     bool IsAutoGenBlackSeaActive(int32_t* out_bs_nation = nullptr, int32_t* out_proxy_nation = nullptr) const;
     bool IsManualPurchaseBlackSea(int32_t* out_bs_nation = nullptr, int32_t* out_proxy_nation = nullptr) const;
+    bool HasAnyManualPurchaseBlackSea() const;
+    size_t CollectManualPurchaseBsSlotsForProxyNation(uint32_t proxy_nation, int32_t out_slots[2]) const;
 
     QBSideConfig GetSideConfig(uint32_t uVar4) const;
     void SetSideConfig(uint32_t uVar4, const QBSideConfig& cfg);
 
-    // Clear native TOENodes in the standalone 0x37878 context, then write the
-    // nodes the caller built from the current db's work plan/work table into
-    // the dst=proxy_nation slot (this function only moves nodes; it does not
+    // Clear purchase TOENode* vectors (Array 0/1/2/3 and +0x3786C) on the standalone
+    // 0x37878 context BEFORE RebuildForDb, while preserving the 120 native pool
+    // candidate vectors (+0x35714) that RebuildForDb and pool selection read.
+    void ClearStandalonePurchaseNodes(uintptr_t host_base, uintptr_t context);
+
+    // Write the nodes the caller built from the current db's work plan/work table
+    // into the dst=proxy_nation slot (this function only moves nodes; it does not
     // clone the source tree or read/write the editor's global grid):
     //   Array 1 (+0x3666C): formation roots (owned)
     //   Array 0 (+0x3606C): non-owning pointers to the same roots as Array 1
     //   Array 2 (+0x36C6C): specialist-team leaves (owned)
     //   Array 3 (+0x3726C): single-vehicle leaves (owned)
     // formations/teams/vehicles use indices 1..15 for host category slots.
-    // fn_destroy_nodes first releases old nodes in the context; Phase 1 then
-    // reserves capacity in all Arrays 0/1/2/3 before writing any pointers. If
-    // reservation fails, no pointer is transferred into the context (all node
+    // Phase 1 reserves capacity in all Arrays 0/1/2/3 before writing any pointers.
+    // If reservation fails, no pointer is transferred into the context (all node
     // ownership remains with the caller to release; no partial ownership transfer).
     bool PublishStandaloneContext(uintptr_t host_base, uintptr_t context, int32_t proxy_nation,
                                   const std::vector<std::vector<void*>>& formations,

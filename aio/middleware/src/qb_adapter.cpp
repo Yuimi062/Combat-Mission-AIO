@@ -22,7 +22,6 @@ constexpr uint32_t kRvaMyPopupMenuCtor = 0x00241AC0u;      // FUN_00641ac0 (__th
 constexpr uint32_t kRvaMyPopupItemCtor = 0x00241FD0u;      // FUN_00641fd0 (__thiscall void*(void*, void*, const HostStdString*, int, int, int))
 constexpr uint32_t kRvaMyPopupAnchorCtor = 0x002424B0u;    // FUN_006424b0 (__thiscall void*(void*, void*, void*, int, int, int, int))
 
-constexpr uint32_t kRvaContextDestroyNodes = 0x003230A0u;  // FUN_007230a0 (__fastcall void(uintptr_t ctx))
 constexpr uint32_t kRvaHostDeleteSize = 0x0055234Au;       // FUN_0095234a (__cdecl void(void* ptr, size_t size))
 
 constexpr uint32_t kMyPopupMenuBytes = 0x94u;
@@ -34,6 +33,7 @@ constexpr uint32_t kCtxArray0Offset = 0x3606Cu; // Non-owning TOENode*
 constexpr uint32_t kCtxArray1Offset = 0x3666Cu; // Owning formation TOENode*
 constexpr uint32_t kCtxArray2Offset = 0x36C6Cu; // Owning specialist-team TOENode*
 constexpr uint32_t kCtxArray3Offset = 0x3726Cu; // Owning single-vehicle TOENode*
+constexpr uint32_t kCtxExtraNodesOffset = 0x3786Cu; // Owning extra TOENode* vector (destroyed in FUN_007230a0)
 
 typedef void*(__thiscall* FnMyPopupMenuCtor)(void* this_mem, int arg1, int width, int flag);
 typedef void*(__thiscall* FnMyPopupItemCtor)(void* item_mem, void* popup_menu, const void* label_str,
@@ -41,7 +41,6 @@ typedef void*(__thiscall* FnMyPopupItemCtor)(void* item_mem, void* popup_menu, c
 typedef void*(__thiscall* FnMyPopupAnchorCtor)(void* anchor_mem, void* popup_menu, void* parent_view,
                                                int x, int y, int arg5, int flag);
 typedef void(__thiscall* FnViewSetVisible)(void* view, int visible);
-typedef void(__fastcall* FnContextDestroyNodes)(uintptr_t ctx);
 typedef void(__cdecl* FnHostDeleteSize)(void* ptr, size_t size);
 
 struct HostStdString {
@@ -131,6 +130,26 @@ void StoreHostToeVector(StdVectorTOE* vec, const std::vector<void*>& nodes) {
         dst[i] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(nodes[i]));
     }
     vec->last = vec->first + static_cast<uint32_t>(nodes.size() * sizeof(uint32_t));
+}
+
+void ClearOwnedToeVector(StdVectorTOE* vec) {
+    if (!vec) return;
+    if (vec->first == 0 || vec->last <= vec->first) {
+        vec->last = vec->first;
+        return;
+    }
+    typedef void* (__thiscall *FnDeleteToeNode)(void*, int);
+    while (vec->last > vec->first) {
+        vec->last -= sizeof(uint32_t);
+        void* node = *reinterpret_cast<void**>(vec->last);
+        if (node) {
+            void** vt = *reinterpret_cast<void***>(node);
+            if (vt && vt[0]) {
+                reinterpret_cast<FnDeleteToeNode>(vt[0])(node, 1);
+            }
+        }
+    }
+    vec->last = vec->first;
 }
 
 } // namespace
@@ -231,6 +250,44 @@ bool QBAdapter::IsManualPurchaseBlackSea(int32_t* out_bs_nation, int32_t* out_pr
     return true;
 }
 
+bool QBAdapter::HasAnyManualPurchaseBlackSea() const {
+    const uintptr_t host_base = EditorSelector::Instance().GetHostBase();
+    if (!host_base) return false;
+    const uintptr_t editor_app = *reinterpret_cast<const uintptr_t*>(host_base + kRvaEditorAppPtr);
+    if (!editor_app) return false;
+    const uint8_t is_qb_manual = *reinterpret_cast<const uint8_t*>(editor_app + 0xCD8u);
+    if (is_qb_manual == 0) return false;
+    return m_side_cfg[0].is_bs || m_side_cfg[1].is_bs;
+}
+
+size_t QBAdapter::CollectManualPurchaseBsSlotsForProxyNation(uint32_t proxy_nation,
+                                                               int32_t out_slots[2]) const {
+    size_t count = 0;
+    const uintptr_t host_base = EditorSelector::Instance().GetHostBase();
+    if (!host_base) return 0;
+    const uintptr_t editor_app = *reinterpret_cast<const uintptr_t*>(host_base + kRvaEditorAppPtr);
+    if (!editor_app) return 0;
+    if (*reinterpret_cast<const uint8_t*>(editor_app + 0xCD8u) == 0) return 0;
+
+    for (uint32_t side = 0; side < 2u; ++side) {
+        const QBSideConfig& cfg = m_side_cfg[side];
+        if (!cfg.is_bs || cfg.proxy_nation != static_cast<int32_t>(proxy_nation)) continue;
+        const int32_t slot = BsNationToHostSlot(cfg.bs_nation);
+        if (slot < 0) continue;
+        bool duplicate = false;
+        for (size_t i = 0; i < count; ++i) {
+            if (out_slots[i] == slot) {
+                duplicate = true;
+                break;
+            }
+        }
+        if (!duplicate && count < 2u) {
+            out_slots[count++] = slot;
+        }
+    }
+    return count;
+}
+
 QBSideConfig QBAdapter::GetSideConfig(uint32_t uVar4) const {
     if (uVar4 >= 2u) return QBSideConfig{};
     return m_side_cfg[uVar4];
@@ -241,6 +298,26 @@ void QBAdapter::SetSideConfig(uint32_t uVar4, const QBSideConfig& cfg) {
     m_side_cfg[uVar4] = cfg;
 }
 
+void QBAdapter::ClearStandalonePurchaseNodes(uintptr_t host_base, uintptr_t context) {
+    (void)host_base;
+    if (!context) return;
+
+    // Match FUN_007230a0's purchase-grid cleanup (Array 0/1/2/3 across 8x16 cells
+    // plus the extra TOENode vector at +0x3786C), while leaving +0x35714 (the
+    // 120 native pool candidate vectors) untouched so RebuildForDb and native pool
+    // queries remain valid.
+    for (size_t cell = 0; cell < 8u * 16u; ++cell) {
+        const size_t offset = cell * sizeof(StdVectorTOE);
+        StdVectorTOE* arr0 = reinterpret_cast<StdVectorTOE*>(context + kCtxArray0Offset + offset);
+        arr0->last = arr0->first; // Array 0 is non-owning
+
+        ClearOwnedToeVector(reinterpret_cast<StdVectorTOE*>(context + kCtxArray1Offset + offset));
+        ClearOwnedToeVector(reinterpret_cast<StdVectorTOE*>(context + kCtxArray2Offset + offset));
+        ClearOwnedToeVector(reinterpret_cast<StdVectorTOE*>(context + kCtxArray3Offset + offset));
+    }
+    ClearOwnedToeVector(reinterpret_cast<StdVectorTOE*>(context + kCtxExtraNodesOffset));
+}
+
 bool QBAdapter::PublishStandaloneContext(uintptr_t host_base, uintptr_t context,
                                          int32_t proxy_nation,
                                          const std::vector<std::vector<void*>>& formations,
@@ -249,17 +326,6 @@ bool QBAdapter::PublishStandaloneContext(uintptr_t host_base, uintptr_t context,
     if (!host_base || !context || !g_fn_00951fb4) return false;
     if (proxy_nation != 0 && proxy_nation != 1) return false;
     if (formations.size() != 16u || teams.size() != 16u || vehicles.size() != 16u) return false;
-
-    auto fn_destroy_nodes =
-        reinterpret_cast<FnContextDestroyNodes>(host_base + kRvaContextDestroyNodes);
-
-    // Release the native CMSF2 nodes FUN_00583640 wrote into this standalone
-    // context before anything is replaced: they must not mix with the rebuilt
-    // units, and the context's own destructor (FUN_007230A0) must not see two
-    // owners for one cell. Note: old context nodes are already destroyed here;
-    // Phase 1 below only reserves capacities so a reservation failure causes
-    // zero partial ownership transfer of the caller's newly built nodes.
-    fn_destroy_nodes(context);
 
     const uint32_t dst_nation = static_cast<uint32_t>(proxy_nation);
     uint32_t total_formations = 0;
