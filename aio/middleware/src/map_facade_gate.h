@@ -61,8 +61,14 @@ struct MapGateResult {
     const char* detail = nullptr;
     bool has_inner_digest = false;
     uint64_t inner_fnv1a64 = 0;
+    bool has_map_body_digest = false;
+    uint64_t map_body_fnv1a64 = 0;
+    uint32_t declared_map_body_len = 0;
+    uint32_t actual_map_body_len = 0;
     uint32_t building_count = 0;
     bool requires_wall_damage_sidecar = false;
+    bool has_wall_damage_id = false;
+    uint64_t wall_damage_sidecar_id = 0;
     bool has_cmbs_tag = false;
     bool has_roof_v2_tag = false;
     std::vector<IndepMapRequirement> indep_reqs;
@@ -140,7 +146,8 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
 bool ValidateLoadedMapFacadeStyles(const void* memory_stream,
                                    int file_type,
                                    uint8_t compressed,
-                                   const char* btt_path = nullptr);
+                                   const char* btt_path = nullptr,
+                                   MapGateResult* out_result = nullptr);
 
 } // namespace aio
 

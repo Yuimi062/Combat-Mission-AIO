@@ -9411,23 +9411,27 @@ static uint8_t __fastcall HK_MapPreloadFacadeGate(
                                ? path_buf
                                : nullptr;
     const bool allow_sidecar_mutation = (t_map_preview_non_clearing_depth == 0);
+    aio::MapGateResult gate_res{};
     bool gate_ok = false;
     if (allow_sidecar_mutation) {
-        gate_ok = aio::ValidateLoadedMapFacadeStyles(memory_stream, ftype, comp, btt_path);
+        gate_ok = aio::ValidateLoadedMapFacadeStyles(memory_stream, ftype, comp, btt_path, &gate_res);
     } else {
         const uint8_t* data = nullptr;
         uint32_t size = 0;
         if (CopyStreamHeaderSafe(memory_stream, data, size)) {
             gate_ok = aio::ValidateLoadedMapStreamBytes(
-                data, size, ftype, btt_path, false, false, nullptr);
+                data, size, ftype, btt_path, false, false, &gate_res);
         } else {
             AIO_LOG_ERROR("[HK-MAP-FACADE] Refusing preview ftype=%d load: unreadable or empty MemoryStream",
                           ftype);
         }
     }
-    if (!gate_ok) {
+    if (!gate_ok || !gate_res.allowed || gate_res.refused) {
         Hooks::s_hk_map_preload_facade_gate.hit_count++;
         return 0;
+    }
+    if (allow_sidecar_mutation && t_map_stream_gate_tx.depth > 0 && gate_res.has_roof_v2_tag) {
+        t_map_stream_gate_tx.has_roof_v2_tag = true;
     }
     return ok;
 }

@@ -1,4 +1,5 @@
 #include "wall_damage_sidecar.h"
+#include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -139,16 +140,75 @@ struct JsonCursor {
     }
 };
 
+struct CanonicalEntryTuple {
+    uint32_t building = 0;
+    uint32_t floor = 0;
+    uint32_t wall = 0;
+};
+
+void AppendU32LE(std::vector<uint8_t>& buf, uint32_t v) {
+    buf.push_back(static_cast<uint8_t>(v & 0xFFu));
+    buf.push_back(static_cast<uint8_t>((v >> 8) & 0xFFu));
+    buf.push_back(static_cast<uint8_t>((v >> 16) & 0xFFu));
+    buf.push_back(static_cast<uint8_t>((v >> 24) & 0xFFu));
+}
+
+uint64_t ComputeEntriesSidecarId(
+    uint32_t building_count,
+    const std::unordered_map<uint32_t, std::vector<WallDamageEntry>>& by_building) {
+    std::vector<CanonicalEntryTuple> sorted;
+    for (const auto& kv : by_building) {
+        for (const auto& e : kv.second) {
+            sorted.push_back(CanonicalEntryTuple{kv.first, e.floor_idx, e.wall_idx});
+        }
+    }
+    std::sort(sorted.begin(), sorted.end(), [](const CanonicalEntryTuple& a, const CanonicalEntryTuple& b) {
+        if (a.building != b.building) return a.building < b.building;
+        if (a.floor != b.floor) return a.floor < b.floor;
+        return a.wall < b.wall;
+    });
+    std::vector<uint8_t> raw;
+    raw.reserve(8u + sorted.size() * 12u);
+    AppendU32LE(raw, building_count);
+    AppendU32LE(raw, static_cast<uint32_t>(sorted.size()));
+    for (const auto& t : sorted) {
+        AppendU32LE(raw, t.building);
+        AppendU32LE(raw, t.floor);
+        AppendU32LE(raw, t.wall);
+    }
+    return ComputeFnv1a64(raw.data(), raw.size());
+}
+
+bool SameByBuildingEntries(
+    const std::unordered_map<uint32_t, std::vector<WallDamageEntry>>& a,
+    const std::unordered_map<uint32_t, std::vector<WallDamageEntry>>& b) {
+    if (a.size() != b.size()) return false;
+    for (const auto& kv : a) {
+        const auto it = b.find(kv.first);
+        if (it == b.end() || it->second.size() != kv.second.size()) return false;
+        for (size_t i = 0; i < kv.second.size(); ++i) {
+            if (kv.second[i].floor_idx != it->second[i].floor_idx ||
+                kv.second[i].wall_idx != it->second[i].wall_idx) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 bool ParseAndValidateSidecarFile(const std::string& btt_path,
-                                 uint64_t expected_inner_fnv1a64,
-                                 uint32_t expected_building_count,
+                                 const WallDamageIdentity& expected,
                                  bool require_sidecar,
                                  std::unordered_map<uint32_t, std::vector<WallDamageEntry>>& out_parsed,
                                  size_t& out_total,
+                                 uint64_t& out_map_body_fnv1a64,
+                                 uint64_t& out_sidecar_id,
                                  bool& out_loaded_file,
                                  std::string* out_err) {
     out_parsed.clear();
     out_total = 0;
+    out_map_body_fnv1a64 = 0;
+    out_sidecar_id = 0;
     out_loaded_file = false;
     auto fail = [&](const std::string& msg) -> bool {
         if (out_err) *out_err = msg;
@@ -187,10 +247,14 @@ bool ParseAndValidateSidecarFile(const std::string& btt_path,
 
     bool saw_schema = false;
     bool saw_hash = false;
+    bool saw_map_body_hash = false;
+    bool saw_sidecar_id = false;
     bool saw_bldg_count = false;
     bool saw_entries = false;
     std::string doc_schema;
     std::string doc_hash;
+    std::string doc_map_body_hash;
+    std::string doc_sidecar_id;
     uint32_t doc_bldg_count = 0;
     std::unordered_map<uint32_t, std::vector<WallDamageEntry>> parsed;
     size_t total = 0;
@@ -214,6 +278,16 @@ bool ParseAndValidateSidecarFile(const std::string& btt_path,
                 return fail("Invalid or duplicate btt_inner_fnv1a64 in wall-damage sidecar");
             }
             saw_hash = true;
+        } else if (key == "map_body_fnv1a64") {
+            if (saw_map_body_hash || !cur.ParseString(doc_map_body_hash)) {
+                return fail("Invalid or duplicate map_body_fnv1a64 in wall-damage sidecar");
+            }
+            saw_map_body_hash = true;
+        } else if (key == "sidecar_id") {
+            if (saw_sidecar_id || !cur.ParseString(doc_sidecar_id)) {
+                return fail("Invalid or duplicate sidecar_id in wall-damage sidecar");
+            }
+            saw_sidecar_id = true;
         } else if (key == "building_count") {
             if (saw_bldg_count || !cur.ParseUInt32(doc_bldg_count)) {
                 return fail("Invalid or duplicate building_count in wall-damage sidecar");
@@ -236,7 +310,7 @@ bool ParseAndValidateSidecarFile(const std::string& btt_path,
                         !cur.ParseUInt32(wall_idx) || !cur.Expect(']')) {
                         return fail("Wall-damage sidecar entry must be [u32, u32, u32]");
                     }
-                    if (bldg_idx >= expected_building_count || wall_idx >= 4u) {
+                    if (bldg_idx >= expected.building_count || wall_idx >= 4u) {
                         return fail("Wall-damage sidecar entry index out of bounds");
                     }
                     parsed[bldg_idx].push_back(WallDamageEntry{floor_idx, wall_idx});
@@ -278,11 +352,11 @@ bool ParseAndValidateSidecarFile(const std::string& btt_path,
     if (!saw_schema || doc_schema != "aio.scenario-wall-damage.v1") {
         return fail("Wall-damage sidecar schema mismatch in " + sidecar_path.string());
     }
-    const std::string expected_hex = FormatFnv1a64Hex(expected_inner_fnv1a64);
+    const std::string expected_hex = FormatFnv1a64Hex(expected.inner_fnv1a64);
     if (!saw_hash || !EqualsCaseInsensitiveHex16(doc_hash, expected_hex)) {
         return fail("Wall-damage sidecar btt_inner_fnv1a64 mismatch (expected " + expected_hex + ")");
     }
-    if (!saw_bldg_count || doc_bldg_count != expected_building_count) {
+    if (!saw_bldg_count || doc_bldg_count != expected.building_count) {
         return fail("Wall-damage sidecar building_count mismatch");
     }
     if (!saw_entries) {
@@ -292,8 +366,35 @@ bool ParseAndValidateSidecarFile(const std::string& btt_path,
         return fail("Required wall-damage sidecar contains zero entries: " + sidecar_path.string());
     }
 
+    const uint64_t computed_id = ComputeEntriesSidecarId(expected.building_count, parsed);
+    const std::string computed_id_hex = FormatFnv1a64Hex(computed_id);
+    if (saw_sidecar_id) {
+        if (!EqualsCaseInsensitiveHex16(doc_sidecar_id, computed_id_hex)) {
+            return fail("Wall-damage sidecar sidecar_id conflicts with entries payload");
+        }
+    } else if (expected.has_sidecar_id) {
+        return fail("Wall-damage sidecar missing required sidecar_id field");
+    }
+    if (expected.has_sidecar_id && computed_id != expected.sidecar_id) {
+        return fail("Wall-damage sidecar sidecar_id mismatches .btt meta1 aio-wd identity");
+    }
+
+    uint64_t parsed_map_body_hash = 0;
+    if (saw_map_body_hash) {
+        if (!ParseFnv1a64Hex(doc_map_body_hash.data(), doc_map_body_hash.size(), parsed_map_body_hash)) {
+            return fail("Wall-damage sidecar map_body_fnv1a64 is not 16-char hex");
+        }
+        if (expected.has_map_body_fnv1a64 && parsed_map_body_hash != expected.map_body_fnv1a64) {
+            return fail("Wall-damage sidecar map_body_fnv1a64 mismatch");
+        }
+    } else if (expected.has_map_body_fnv1a64) {
+        return fail("Wall-damage sidecar missing required map_body_fnv1a64 field");
+    }
+
     out_parsed = std::move(parsed);
     out_total = total;
+    out_map_body_fnv1a64 = expected.has_map_body_fnv1a64 ? expected.map_body_fnv1a64 : parsed_map_body_hash;
+    out_sidecar_id = computed_id;
     out_loaded_file = true;
     return true;
 }
@@ -315,6 +416,23 @@ std::string FormatFnv1a64Hex(uint64_t value) {
     return std::string(buf);
 }
 
+bool ParseFnv1a64Hex(const char* text, size_t len, uint64_t& out_value) {
+    out_value = 0;
+    if (!text || len != 16u) return false;
+    uint64_t acc = 0;
+    for (size_t i = 0; i < 16u; ++i) {
+        const unsigned char c = static_cast<unsigned char>(text[i]);
+        uint64_t nib = 0;
+        if (c >= '0' && c <= '9') nib = static_cast<uint64_t>(c - '0');
+        else if (c >= 'a' && c <= 'f') nib = static_cast<uint64_t>(c - 'a' + 10);
+        else if (c >= 'A' && c <= 'F') nib = static_cast<uint64_t>(c - 'A' + 10);
+        else return false;
+        acc = (acc << 4u) | nib;
+    }
+    out_value = acc;
+    return true;
+}
+
 WallDamageSidecar& WallDamageSidecar::Instance() {
     static WallDamageSidecar inst;
     return inst;
@@ -324,6 +442,8 @@ void WallDamageSidecar::Clear() {
     std::lock_guard<std::mutex> lock(m_mutex);
     m_has_active.store(false, std::memory_order_release);
     m_inner_fnv1a64 = 0;
+    m_map_body_fnv1a64 = 0;
+    m_sidecar_id = 0;
     m_building_count = 0;
     m_total_entries = 0;
     m_by_building.clear();
@@ -346,12 +466,25 @@ bool WallDamageSidecar::LoadForBttPath(const std::string& btt_path,
                                        uint32_t expected_building_count,
                                        bool require_sidecar,
                                        std::string* out_err) {
+    WallDamageIdentity id{};
+    id.inner_fnv1a64 = expected_inner_fnv1a64;
+    id.building_count = expected_building_count;
+    return LoadForBttPath(btt_path, id, require_sidecar, out_err);
+}
+
+bool WallDamageSidecar::LoadForBttPath(const std::string& btt_path,
+                                       const WallDamageIdentity& expected_identity,
+                                       bool require_sidecar,
+                                       std::string* out_err) {
     Clear();
     std::unordered_map<uint32_t, std::vector<WallDamageEntry>> parsed;
     size_t total = 0;
+    uint64_t parsed_map_body = 0;
+    uint64_t parsed_sidecar_id = 0;
     bool loaded_file = false;
-    if (!ParseAndValidateSidecarFile(btt_path, expected_inner_fnv1a64, expected_building_count,
-                                     require_sidecar, parsed, total, loaded_file, out_err)) {
+    if (!ParseAndValidateSidecarFile(btt_path, expected_identity, require_sidecar,
+                                     parsed, total, parsed_map_body, parsed_sidecar_id,
+                                     loaded_file, out_err)) {
         return false;
     }
     if (!loaded_file) {
@@ -360,16 +493,20 @@ bool WallDamageSidecar::LoadForBttPath(const std::string& btt_path,
 
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        m_inner_fnv1a64 = expected_inner_fnv1a64;
-        m_building_count = expected_building_count;
+        m_inner_fnv1a64 = expected_identity.inner_fnv1a64;
+        m_map_body_fnv1a64 = parsed_map_body;
+        m_sidecar_id = parsed_sidecar_id;
+        m_building_count = expected_identity.building_count;
         m_total_entries = total;
         m_by_building = std::move(parsed);
         m_has_active.store(total > 0, std::memory_order_release);
         if (total > 0) {
             bool updated = false;
             for (auto& ce : m_verified_cache) {
-                if (ce.inner_fnv1a64 == expected_inner_fnv1a64 &&
-                    ce.building_count == expected_building_count) {
+                if (ce.inner_fnv1a64 == expected_identity.inner_fnv1a64 &&
+                    ce.map_body_fnv1a64 == parsed_map_body &&
+                    ce.sidecar_id == parsed_sidecar_id &&
+                    ce.building_count == expected_identity.building_count) {
                     ce.total_entries = total;
                     ce.by_building = m_by_building;
                     updated = true;
@@ -377,11 +514,12 @@ bool WallDamageSidecar::LoadForBttPath(const std::string& btt_path,
                 }
             }
             if (!updated) {
-                if (m_verified_cache.size() >= 16u) {
+                if (m_verified_cache.size() >= 32u) {
                     m_verified_cache.erase(m_verified_cache.begin());
                 }
                 m_verified_cache.push_back(VerifiedCacheEntry{
-                    expected_inner_fnv1a64, expected_building_count, total, m_by_building});
+                    expected_identity.inner_fnv1a64, parsed_map_body, parsed_sidecar_id,
+                    expected_identity.building_count, total, m_by_building});
             }
         }
     }
@@ -393,42 +531,116 @@ bool WallDamageSidecar::ValidateSidecarFileReadOnly(const std::string& btt_path,
                                                     uint32_t expected_building_count,
                                                     bool require_sidecar,
                                                     std::string* out_err) const {
+    WallDamageIdentity id{};
+    id.inner_fnv1a64 = expected_inner_fnv1a64;
+    id.building_count = expected_building_count;
+    return ValidateSidecarFileReadOnly(btt_path, id, require_sidecar, out_err);
+}
+
+bool WallDamageSidecar::ValidateSidecarFileReadOnly(const std::string& btt_path,
+                                                    const WallDamageIdentity& expected_identity,
+                                                    bool require_sidecar,
+                                                    std::string* out_err) const {
     std::unordered_map<uint32_t, std::vector<WallDamageEntry>> parsed;
     size_t total = 0;
+    uint64_t dummy_map_body = 0;
+    uint64_t dummy_sidecar_id = 0;
     bool loaded_file = false;
-    return ParseAndValidateSidecarFile(btt_path, expected_inner_fnv1a64, expected_building_count,
-                                       require_sidecar, parsed, total, loaded_file, out_err);
+    return ParseAndValidateSidecarFile(btt_path, expected_identity, require_sidecar,
+                                       parsed, total, dummy_map_body, dummy_sidecar_id,
+                                       loaded_file, out_err);
 }
 
 bool WallDamageSidecar::HasVerifiedCache(uint64_t expected_inner_fnv1a64,
                                          uint32_t expected_building_count) const {
+    WallDamageIdentity id{};
+    id.inner_fnv1a64 = expected_inner_fnv1a64;
+    id.building_count = expected_building_count;
+    return HasVerifiedCache(id);
+}
+
+bool WallDamageSidecar::HasVerifiedCache(const WallDamageIdentity& expected_identity) const {
     std::lock_guard<std::mutex> lock(m_mutex);
+    const VerifiedCacheEntry* found = nullptr;
     for (const auto& ce : m_verified_cache) {
-        if (ce.inner_fnv1a64 == expected_inner_fnv1a64 &&
-            ce.building_count == expected_building_count &&
-            ce.total_entries > 0) {
-            return true;
+        if (ce.total_entries == 0 || ce.building_count != expected_identity.building_count) {
+            continue;
+        }
+        if (expected_identity.has_map_body_fnv1a64 && ce.map_body_fnv1a64 != expected_identity.map_body_fnv1a64) {
+            continue;
+        }
+        if (expected_identity.has_sidecar_id && ce.sidecar_id != expected_identity.sidecar_id) {
+            continue;
+        }
+        const bool match_inner = (ce.inner_fnv1a64 == expected_identity.inner_fnv1a64);
+        const bool match_body_and_id =
+            expected_identity.has_map_body_fnv1a64 && expected_identity.has_sidecar_id &&
+            ce.map_body_fnv1a64 == expected_identity.map_body_fnv1a64 &&
+            ce.sidecar_id == expected_identity.sidecar_id;
+        if (!match_inner && !match_body_and_id) {
+            continue;
+        }
+        if (!found) {
+            found = &ce;
+        } else if (found->total_entries != ce.total_entries ||
+                   !SameByBuildingEntries(found->by_building, ce.by_building)) {
+            return false;
         }
     }
-    return false;
+    return found != nullptr;
 }
 
 bool WallDamageSidecar::TryActivateFromVerifiedCache(uint64_t expected_inner_fnv1a64,
                                                      uint32_t expected_building_count,
                                                      std::string* out_err) {
+    WallDamageIdentity id{};
+    id.inner_fnv1a64 = expected_inner_fnv1a64;
+    id.building_count = expected_building_count;
+    return TryActivateFromVerifiedCache(id, out_err);
+}
+
+bool WallDamageSidecar::TryActivateFromVerifiedCache(const WallDamageIdentity& expected_identity,
+                                                     std::string* out_err) {
     Clear();
     std::lock_guard<std::mutex> lock(m_mutex);
+    const VerifiedCacheEntry* found = nullptr;
     for (const auto& ce : m_verified_cache) {
-        if (ce.inner_fnv1a64 == expected_inner_fnv1a64 &&
-            ce.building_count == expected_building_count &&
-            ce.total_entries > 0) {
-            m_inner_fnv1a64 = expected_inner_fnv1a64;
-            m_building_count = expected_building_count;
-            m_total_entries = ce.total_entries;
-            m_by_building = ce.by_building;
-            m_has_active.store(true, std::memory_order_release);
-            return true;
+        if (ce.total_entries == 0 || ce.building_count != expected_identity.building_count) {
+            continue;
         }
+        if (expected_identity.has_map_body_fnv1a64 && ce.map_body_fnv1a64 != expected_identity.map_body_fnv1a64) {
+            continue;
+        }
+        if (expected_identity.has_sidecar_id && ce.sidecar_id != expected_identity.sidecar_id) {
+            continue;
+        }
+        const bool match_inner = (ce.inner_fnv1a64 == expected_identity.inner_fnv1a64);
+        const bool match_body_and_id =
+            expected_identity.has_map_body_fnv1a64 && expected_identity.has_sidecar_id &&
+            ce.map_body_fnv1a64 == expected_identity.map_body_fnv1a64 &&
+            ce.sidecar_id == expected_identity.sidecar_id;
+        if (!match_inner && !match_body_and_id) {
+            continue;
+        }
+        if (!found) {
+            found = &ce;
+        } else if (found->total_entries != ce.total_entries ||
+                   !SameByBuildingEntries(found->by_building, ce.by_building)) {
+            if (out_err) {
+                *out_err = "Conflicting cached wall-damage sidecar payloads for same map_body + sidecar_id";
+            }
+            return false;
+        }
+    }
+    if (found) {
+        m_inner_fnv1a64 = expected_identity.inner_fnv1a64;
+        m_map_body_fnv1a64 = found->map_body_fnv1a64;
+        m_sidecar_id = found->sidecar_id;
+        m_building_count = expected_identity.building_count;
+        m_total_entries = found->total_entries;
+        m_by_building = found->by_building;
+        m_has_active.store(true, std::memory_order_release);
+        return true;
     }
     if (out_err) {
         *out_err = "Wall-damage sidecar required by meta1 'aio-wall-damage', but pathless stream has no verified cached sidecar";
@@ -452,6 +664,16 @@ void WallDamageSidecar::CopyEntriesForBuilding(int32_t building_idx,
 uint64_t WallDamageSidecar::ActiveInnerFnv1a64() const {
     std::lock_guard<std::mutex> lock(m_mutex);
     return m_inner_fnv1a64;
+}
+
+uint64_t WallDamageSidecar::ActiveMapBodyFnv1a64() const {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_map_body_fnv1a64;
+}
+
+uint64_t WallDamageSidecar::ActiveSidecarId() const {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_sidecar_id;
 }
 
 uint32_t WallDamageSidecar::ActiveBuildingCount() const {

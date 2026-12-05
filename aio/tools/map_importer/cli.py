@@ -162,6 +162,7 @@ def _cmd_convert_cmbs(args: argparse.Namespace) -> int:
         mod_tags=args.mod_tag,
     )
     inner_bytes = out_map.serialize_inner_stream()
+    map_body_bytes = out_map.serialize_map_body_bytes()
     out_bytes = out_map.serialize_btt_bytes(compressed=True)
     # Fail-closed self-check: re-parse the generated CMSF2 .btt bytes!
     check_map = cmsf2_v9b.parse_btt_bytes(out_bytes)
@@ -177,6 +178,7 @@ def _cmd_convert_cmbs(args: argparse.Namespace) -> int:
             inner_bytes,
             len(out_map.buildings),
             entries,
+            map_body_bytes=map_body_bytes,
         )
         report["wall_damage_sidecar"] = str(sidecar_path)
         report["wall_damage_entries_count"] = len(entries)

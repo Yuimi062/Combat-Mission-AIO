@@ -10,6 +10,7 @@ support is complete.
 from __future__ import annotations
 
 import json
+import struct
 from pathlib import Path
 from typing import Any
 
@@ -83,7 +84,9 @@ def build_aio_manifest(
     applied_tags = [
         str(t)
         for t in (mod_tags.get("applied") or [])
-        if str(t).strip() and str(t).strip().lower() not in {"aio-wall-damage", "aio-roof-v2"}
+        if str(t).strip()
+        and str(t).strip().lower() not in {"aio-wall-damage", "aio-roof-v2"}
+        and not str(t).strip().lower().startswith("aio-wd-")
     ]
     if applied_tags:
         runtime_requirements["mod_tag_isolation_note"] = (
@@ -191,17 +194,42 @@ def fnv1a_64_hex(data: bytes) -> str:
     return f"{h:016x}"
 
 
+def compute_wall_damage_sidecar_id(
+    building_count: int,
+    entries: list[list[int]],
+) -> str:
+    """Compute canonical 64-bit FNV-1a hex identity of (building_count, sorted entries)."""
+    canonical = sorted((int(b), int(fl), int(w)) for b, fl, w in entries)
+    buf = bytearray(struct.pack("<II", int(building_count) & 0xFFFFFFFF, len(canonical) & 0xFFFFFFFF))
+    for b, fl, w in canonical:
+        buf.extend(struct.pack("<III", b & 0xFFFFFFFF, fl & 0xFFFFFFFF, w & 0xFFFFFFFF))
+    return fnv1a_64_hex(bytes(buf))
+
+
 def write_wall_damage_sidecar(
     output_path: Path,
     inner_stream_bytes: bytes,
     building_count: int,
     entries: list[list[int]],
+    map_body_bytes: bytes | None = None,
 ) -> Path:
     """Write <output_stem>.aio_wall_damage.json alongside the converted .btt."""
+    if map_body_bytes is None:
+        from . import cmsf2_v9b
+
+        _, _, body_off = cmsf2_v9b._find_body_offset(inner_stream_bytes)
+        declared_len = struct.unpack_from("<I", inner_stream_bytes, body_off)[0]
+        body_start = body_off + 4
+        if body_start + declared_len > len(inner_stream_bytes):
+            raise ValueError("inner_stream_bytes truncated before declared map body end")
+        map_body_bytes = inner_stream_bytes[body_start : body_start + declared_len]
+    sidecar_id = compute_wall_damage_sidecar_id(building_count, entries)
     target = output_path.with_suffix(".aio_wall_damage.json")
     payload = {
         "schema": "aio.scenario-wall-damage.v1",
         "btt_inner_fnv1a64": fnv1a_64_hex(inner_stream_bytes),
+        "map_body_fnv1a64": fnv1a_64_hex(map_body_bytes),
+        "sidecar_id": sidecar_id,
         "building_count": int(building_count),
         "entries": entries,
     }

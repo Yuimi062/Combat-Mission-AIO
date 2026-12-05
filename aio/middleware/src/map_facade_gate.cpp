@@ -221,8 +221,21 @@ bool EqualsAsciiIgnoreCase(const uint8_t* data, size_t len, const char* literal)
     return true;
 }
 
+bool StartsWithAsciiIgnoreCase(const uint8_t* data, size_t len, const char* prefix) {
+    const size_t pfx_len = std::strlen(prefix);
+    if (len < pfx_len) return false;
+    for (size_t i = 0; i < pfx_len; ++i) {
+        const unsigned char a = static_cast<unsigned char>(data[i]);
+        const unsigned char b = static_cast<unsigned char>(prefix[i]);
+        if (std::tolower(a) != std::tolower(b)) return false;
+    }
+    return true;
+}
+
 struct ParsedMeta1Tags {
     bool has_wall_damage = false;
+    bool has_wall_damage_id = false;
+    uint64_t wall_damage_sidecar_id = 0;
     bool has_cmbs = false;
     bool has_roof_v2 = false;
 };
@@ -298,6 +311,19 @@ bool ParseMeta1Tags(const uint8_t* m1,
             }
             if (EqualsAsciiIgnoreCase(m1 + mpos, tlen, "aio-wall-damage")) {
                 out_tags.has_wall_damage = true;
+            } else if (StartsWithAsciiIgnoreCase(m1 + mpos, tlen, "aio-wd-")) {
+                uint64_t parsed_id = 0;
+                if (tlen != 23u ||
+                    !ParseFnv1a64Hex(reinterpret_cast<const char*>(m1 + mpos + 7u), 16u, parsed_id)) {
+                    out_err = "malformed CMx2 meta1 aio-wd-* tag";
+                    return false;
+                }
+                if (out_tags.has_wall_damage_id && out_tags.wall_damage_sidecar_id != parsed_id) {
+                    out_err = "conflicting CMx2 meta1 aio-wd-* tags";
+                    return false;
+                }
+                out_tags.has_wall_damage_id = true;
+                out_tags.wall_damage_sidecar_id = parsed_id;
             } else if (EqualsAsciiIgnoreCase(m1 + mpos, tlen, "cmbs")) {
                 out_tags.has_cmbs = true;
             } else if (EqualsAsciiIgnoreCase(m1 + mpos, tlen, "aio-roof-v2")) {
@@ -562,6 +588,8 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
                 return false;
             }
             r.requires_wall_damage_sidecar = tags.has_wall_damage;
+            r.has_wall_damage_id = tags.has_wall_damage_id;
+            r.wall_damage_sidecar_id = tags.wall_damage_sidecar_id;
             r.has_cmbs_tag = tags.has_cmbs;
             r.has_roof_v2_tag = tags.has_roof_v2;
             const MapCapabilityLimits limits = QueryLiveHostLimits();
@@ -574,6 +602,10 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
                 AIO_LOG_ERROR("[HK-MAP-FACADE] Refusing .bts load: aio-roof-v2 requires active cmbs_to_cmsf2_roof_style_v2");
                 return false;
             }
+        }
+        // .bts persists native wall damage inside its own stream; never reuse active .btt sidecar state.
+        if (load_active_sidecar && clear_active_sidecar) {
+            WallDamageSidecar::Instance().Clear();
         }
         if (out_result) {
             *out_result = r;
@@ -683,12 +715,19 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
     }
 
     const bool has_path = (btt_path != nullptr && btt_path[0] != '\0');
+    WallDamageIdentity expected_id{};
+    expected_id.inner_fnv1a64 = res.inner_fnv1a64;
+    expected_id.map_body_fnv1a64 = res.map_body_fnv1a64;
+    expected_id.sidecar_id = res.wall_damage_sidecar_id;
+    expected_id.building_count = res.building_count;
+    expected_id.has_map_body_fnv1a64 = res.has_map_body_digest;
+    expected_id.has_sidecar_id = res.has_wall_damage_id;
+
     if (load_active_sidecar) {
         if (has_path && (res.requires_wall_damage_sidecar || res.has_inner_digest)) {
             std::string sidecar_err;
             if (!WallDamageSidecar::Instance().LoadForBttPath(
-                    btt_path, res.inner_fnv1a64, res.building_count,
-                    res.requires_wall_damage_sidecar, &sidecar_err)) {
+                    btt_path, expected_id, res.requires_wall_damage_sidecar, &sidecar_err)) {
                 res.allowed = false;
                 res.refused = true;
                 res.kind = MapGateRefusalKind::WallDamageSidecar;
@@ -701,8 +740,10 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
         } else if (res.requires_wall_damage_sidecar) {
             std::string sidecar_err;
             if (!res.has_inner_digest ||
+                !res.has_map_body_digest ||
+                !res.has_wall_damage_id ||
                 !WallDamageSidecar::Instance().TryActivateFromVerifiedCache(
-                    res.inner_fnv1a64, res.building_count, &sidecar_err)) {
+                    expected_id, &sidecar_err)) {
                 res.allowed = false;
                 res.refused = true;
                 res.kind = MapGateRefusalKind::WallDamageSidecar;
@@ -715,13 +756,14 @@ bool ValidateLoadedMapStreamBytes(const uint8_t* data,
         }
     } else if (res.requires_wall_damage_sidecar) {
         const bool cached = res.has_inner_digest &&
-                            WallDamageSidecar::Instance().HasVerifiedCache(
-                                res.inner_fnv1a64, res.building_count);
+                            res.has_map_body_digest &&
+                            res.has_wall_damage_id &&
+                            WallDamageSidecar::Instance().HasVerifiedCache(expected_id);
         if (!cached) {
             std::string sidecar_err;
-            if (!has_path || !res.has_inner_digest ||
+            if (!has_path || !res.has_inner_digest || !res.has_map_body_digest || !res.has_wall_damage_id ||
                 !WallDamageSidecar::Instance().ValidateSidecarFileReadOnly(
-                    btt_path, res.inner_fnv1a64, res.building_count, true, &sidecar_err)) {
+                    btt_path, expected_id, true, &sidecar_err)) {
                 res.allowed = false;
                 res.refused = true;
                 res.kind = MapGateRefusalKind::WallDamageSidecar;
@@ -845,8 +887,20 @@ bool ValidateBttBytesForHostCapabilities(const uint8_t* data,
             return fail_parse(m1_err ? m1_err : "malformed .btt meta1");
         }
         res.requires_wall_damage_sidecar = tags.has_wall_damage;
+        res.has_wall_damage_id = tags.has_wall_damage_id;
+        res.wall_damage_sidecar_id = tags.wall_damage_sidecar_id;
         res.has_cmbs_tag = tags.has_cmbs;
         res.has_roof_v2_tag = tags.has_roof_v2;
+    }
+    if (res.has_wall_damage_id && !res.requires_wall_damage_sidecar) {
+        return fail_cap(MapGateRefusalKind::WallDamageSidecar,
+                        0, 0, 0, 0,
+                        ".btt carries aio-wd-* tag without aio-wall-damage");
+    }
+    if (res.requires_wall_damage_sidecar && !res.has_wall_damage_id) {
+        return fail_cap(MapGateRefusalKind::WallDamageSidecar,
+                        0, 0, 0, 0,
+                        ".btt carries aio-wall-damage tag without required aio-wd-* tag");
     }
     if (res.has_roof_v2_tag && limits.roof_crosswalk_version != RoofCrosswalkVersion::V2) {
         return fail_cap(MapGateRefusalKind::RoofStyle,
@@ -931,6 +985,9 @@ bool ValidateBttBytesForHostCapabilities(const uint8_t* data,
     }
 
     if (16u > raw_len - rpos) return fail_parse("truncated .btt FUN_004F9380 header");
+    const uint32_t declared_map_body_len = ReadU32LE(raw + rpos);
+    const size_t map_body_start = rpos + 4u;
+    res.declared_map_body_len = declared_map_body_len;
     const int16_t width = ReadI16LE(raw + rpos + 8);
     const int16_t height = ReadI16LE(raw + rpos + 10);
     if (width < 0 || height < 0) return fail_parse("negative .btt grid dimensions");
@@ -1076,10 +1133,34 @@ bool ValidateBttBytesForHostCapabilities(const uint8_t* data,
                         "meta1 requires aio-wall-damage sidecar but HK-WALL-DAMAGE hook is not ready");
     }
 
-    // 5..7. Post-grid cells (6B/cell) + vectors (48B) + optional FUN_00636FF0 scenario_tail
-    const uint64_t post_grid_bytes = cell_count * 6ull + 48ull;
-    if (post_grid_bytes + 8ull <= static_cast<uint64_t>(raw_len - rpos)) {
-        const size_t sc_off = rpos + static_cast<size_t>(post_grid_bytes);
+    // 5..7. Variable-length FUN_0059BDF0 post-grid cells + vectors (48B) + optional FUN_00636FF0 scenario_tail
+    for (uint64_t idx = 0; idx < cell_count; ++idx) {
+        if (rpos >= raw_len) return fail_parse("truncated .btt post-grid cell len");
+        const uint8_t plen = raw[rpos++];
+        if (plen >= 0x80u) return fail_parse("invalid .btt post-grid cell len");
+        if (static_cast<size_t>(plen) + 4u > raw_len - rpos) {
+            return fail_parse("truncated .btt post-grid cell payload");
+        }
+        rpos += static_cast<size_t>(plen) + 4u;
+    }
+    if (48u > raw_len - rpos) {
+        return fail_parse("truncated .btt post-grid vectors");
+    }
+    rpos += 48u;
+    const size_t map_body_end = rpos;
+    const size_t actual_map_body_size = map_body_end - map_body_start;
+    if (actual_map_body_size > 0xFFFFFFFFu) {
+        return fail_parse(".btt map body length exceeds uint32");
+    }
+    res.actual_map_body_len = static_cast<uint32_t>(actual_map_body_size);
+    if (res.declared_map_body_len != res.actual_map_body_len) {
+        return fail_parse(".btt declared map body length mismatch");
+    }
+    res.has_map_body_digest = true;
+    res.map_body_fnv1a64 = ComputeFnv1a64(raw + map_body_start, actual_map_body_size);
+
+    if (8ull <= static_cast<uint64_t>(raw_len - map_body_end)) {
+        const size_t sc_off = map_body_end;
         const uint32_t ceba0_len = ReadU32LE(raw + sc_off);
         if (ceba0_len <= raw_len - sc_off - 4u) {
             const size_t ws_off = sc_off + 4u + static_cast<size_t>(ceba0_len);
@@ -1179,7 +1260,20 @@ bool ValidateBttBytesForHostFacadeLimit(const uint8_t* data,
 bool ValidateLoadedMapFacadeStyles(const void* memory_stream,
                                    int file_type,
                                    uint8_t /*compressed*/,
-                                   const char* btt_path) {
+                                   const char* btt_path,
+                                   MapGateResult* out_result) {
+    if (out_result) {
+        *out_result = MapGateResult{};
+    }
+    auto set_early_parse_err = [&](const char* detail) {
+        if (out_result) {
+            out_result->allowed = false;
+            out_result->refused = true;
+            out_result->kind = MapGateRefusalKind::ParseError;
+            out_result->detail = detail;
+        }
+        return false;
+    };
     if (!memory_stream) {
         if (file_type == 0) {
             WallDamageSidecar::Instance().Clear();
@@ -1188,7 +1282,7 @@ bool ValidateLoadedMapFacadeStyles(const void* memory_stream,
             return true;
         }
         AIO_LOG_ERROR("[HK-MAP-FACADE] Refusing ftype=%d load: null memory_stream", file_type);
-        return false;
+        return set_early_parse_err("null memory_stream");
     }
 
     const uint8_t* data = nullptr;
@@ -1199,13 +1293,13 @@ bool ValidateLoadedMapFacadeStyles(const void* memory_stream,
         }
         AIO_LOG_ERROR("[HK-MAP-FACADE] Refusing ftype=%d load: unreadable or empty MemoryStream buffer",
                       file_type);
-        return false;
+        return set_early_parse_err("unreadable or empty MemoryStream buffer");
     }
 
     return ValidateLoadedMapStreamBytes(data, size, file_type, btt_path,
                                         /*clear_active_sidecar=*/true,
                                         /*load_active_sidecar=*/true,
-                                        nullptr);
+                                        out_result);
 }
 
 } // namespace aio

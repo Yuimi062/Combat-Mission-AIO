@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import cmsf2_v9b, codec, scenario_layers, scenario_rewriter, scenario_toe, terrain_mapper
+from . import aio_bridge, cmsf2_v9b, codec, scenario_layers, scenario_rewriter, scenario_toe, terrain_mapper
 
 CMBS_TITLE_ID = 0x0A
 TARGET_CMSF2_VERSION = 0x9B
@@ -513,9 +513,20 @@ def convert_cmbs_to_cmsf2(
         and audit.capabilities.roof_crosswalk_id == terrain_mapper.ROOF_CROSSWALK_V2_ID
         and len(out_buildings) > 0
     )
+    for tag in requested_mod_tags:
+        if str(tag).strip().lower().startswith("aio-wd-"):
+            raise ValueError(f"reserved wall-damage identity mod tag cannot be supplied manually: {tag!r}")
     tags_to_add = list(requested_mod_tags)
-    if requires_wall_damage_sidecar and "aio-wall-damage" not in tags_to_add:
-        tags_to_add.append("aio-wall-damage")
+    wall_damage_sidecar_id: str | None = None
+    if requires_wall_damage_sidecar:
+        wall_damage_sidecar_id = aio_bridge.compute_wall_damage_sidecar_id(
+            len(out_buildings), wall_damage_entries
+        )
+        if "aio-wall-damage" not in tags_to_add:
+            tags_to_add.append("aio-wall-damage")
+        wd_id_tag = f"aio-wd-{wall_damage_sidecar_id}"
+        if wd_id_tag not in tags_to_add:
+            tags_to_add.append(wd_id_tag)
     if requires_roof_v2_tag and "aio-roof-v2" not in tags_to_add:
         tags_to_add.append("aio-roof-v2")
 
@@ -567,7 +578,7 @@ def convert_cmbs_to_cmsf2(
         inner_prefix_bytes=tmpl.inner_prefix_bytes,
         mode=0,
         inner_version=TARGET_CMSF2_VERSION,
-        leading_dword=tmpl.leading_dword,
+        leading_dword=0,
         origin_x=cmbs_map.origin_x,
         origin_y=cmbs_map.origin_y,
         width=cmbs_map.width,
@@ -580,6 +591,7 @@ def convert_cmbs_to_cmsf2(
         post_grid_vectors=list(cmbs_map.post_grid_vectors),
         post_map_tail_bytes=post_map_tail,
     )
+    out_map.leading_dword = len(out_map.serialize_map_body_bytes())
 
     report: dict[str, Any] = {
         "source_title_id": f"0x{cmbs_map.outer_info.title_id:02X}",
@@ -607,6 +619,7 @@ def convert_cmbs_to_cmsf2(
             "added": added_tags,
             "existing": existing_tags,
             "requires_wall_damage_sidecar": requires_wall_damage_sidecar,
+            **({"wall_damage_sidecar_id": wall_damage_sidecar_id} if wall_damage_sidecar_id is not None else {}),
             "requires_roof_v2_tag": requires_roof_v2_tag,
             "isolation_mechanism": "cmsf2_native_bracket_mod_tags_FUN_0068ddb0",
         },

@@ -203,7 +203,7 @@ class Cmsf2V9BMap:
     # Lossless post-map tail (FUN_00749970 post-F9380 .. FUN_0074AA70)
     post_map_tail_bytes: bytes
 
-    def serialize_inner_stream(self) -> bytes:
+    def serialize_map_body_bytes(self) -> bytes:
         expected_cells = self.width * self.height
         if len(self.cells) != expected_cells:
             raise Cmsf2FormatError(f"cells count {len(self.cells)} != width*height ({expected_cells})")
@@ -214,11 +214,9 @@ class Cmsf2V9BMap:
         if len(self.post_grid_vectors) != 4:
             raise Cmsf2FormatError("post_grid_vectors must have exactly 4 entries")
 
-        out = bytearray(self.inner_prefix_bytes)
-        out.extend(
+        out = bytearray(
             struct.pack(
-                "<Ihhhh",
-                self.leading_dword & 0xFFFFFFFF,
+                "<hhhh",
                 self.origin_x,
                 self.origin_y,
                 self.width,
@@ -240,6 +238,17 @@ class Cmsf2V9BMap:
             out.extend(pgc.to_bytes())
         for v0, v1, v2 in self.post_grid_vectors:
             out.extend(struct.pack("<III", v0 & 0xFFFFFFFF, v1 & 0xFFFFFFFF, v2 & 0xFFFFFFFF))
+        return bytes(out)
+
+    def serialize_inner_stream(self) -> bytes:
+        map_body = self.serialize_map_body_bytes()
+        declared_len = len(map_body)
+        if declared_len > 0xFFFFFFFF:
+            raise Cmsf2FormatError(f"map body length {declared_len} overflows uint32")
+        self.leading_dword = declared_len
+        out = bytearray(self.inner_prefix_bytes)
+        out.extend(struct.pack("<I", declared_len))
+        out.extend(map_body)
         out.extend(self.post_map_tail_bytes)
         return bytes(out)
 
@@ -395,6 +404,12 @@ def parse_btt_bytes(data: bytes) -> Cmsf2V9BMap:
     vec_bytes = _req(raw, cur, 48, "FUN_004FDEC0 post-grid vectors")
     cur += 48
     vecs = [struct.unpack_from("<III", vec_bytes, i * 12) for i in range(4)]
+
+    actual_map_body_len = cur - (body_off + 4)
+    if leading_dword != actual_map_body_len:
+        raise Cmsf2FormatError(
+            f"map body length mismatch: leading_dword={leading_dword} != actual={actual_map_body_len}"
+        )
 
     return Cmsf2V9BMap(
         outer_header_bytes=outer_header,
