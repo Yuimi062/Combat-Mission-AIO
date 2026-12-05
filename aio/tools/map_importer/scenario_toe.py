@@ -490,7 +490,11 @@ def serialize_scenario_force_tail(tail: ScenarioForceTail) -> bytes:
 
 
 def _parse_meta1_layout(meta1_bytes: bytes) -> tuple[int, int, int, list[str]]:
-    """Parse FUN_006381e0/FUN_0063f410 meta1 up to trailing 19-byte block."""
+    """Parse the meta1 body up to the trailing 19-byte block.
+
+    The same layout is read by the CMSF2 host (FUN_006381e0) and the CMBS build
+    (FUN_0063f410); the two addresses name different binaries, not two layouts.
+    """
     cur = 4  # 4 leading bytes
     _req(meta1_bytes, 0, 4, "meta1 leading bytes")
     _, cur = _read_u16_str(meta1_bytes, cur, "meta1 str1")
@@ -522,7 +526,7 @@ def _parse_meta1_layout(meta1_bytes: bytes) -> tuple[int, int, int, list[str]]:
 
 
 def parse_meta1_mod_tags(meta1_bytes: bytes) -> list[str]:
-    """Return existing Mod Tags from FUN_006381e0 meta1 bytes."""
+    """Return existing Mod Tags from CMSF2 host (FUN_006381e0) meta1 bytes."""
     _, _, _, existing_tags = _parse_meta1_layout(meta1_bytes)
     return existing_tags
 
@@ -583,5 +587,9 @@ def rewrite_meta1_nation_keys(
     meta1_bytes: bytes,
     nation_key_map: Mapping[int, int],
 ) -> tuple[bytes, dict[str, Any]]:
-    """Parse FUN_006381e0/FUN_0063f410 meta1 to EOF and remap trailing side nation keys."""
+    """Parse meta1 to EOF and remap trailing side nation keys.
+
+    Layout is shared by the CMSF2 host (FUN_006381e0) and the CMBS build
+    (FUN_0063f410); only this option rewrites values, raw preservation does not.
+    """
     return rewrite_meta1(meta1_bytes, nation_key_map=nation_key_map)

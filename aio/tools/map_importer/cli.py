@@ -230,7 +230,8 @@ def main(argv: list[str] | None = None) -> int:
              "(default placeholder: ./compare_SF2.btt; pass -t explicitly)",
     )
     p_conv.add_argument("-o", "--output", required=True, help="Output CMSF2 .btt path")
-    p_conv.add_argument("--map-only", action="store_true", help="Reset meta1/meta2/CEBA0/objectives to clean template")
+    p_conv.add_argument("--map-only", action="store_true",
+                        help="Use the template's clean meta1/meta2/CEBA0/objectives instead of the source scenario layers")
     p_conv.add_argument(
         "--keep-inactive-flavors", action="store_true",
         help="Preserve CMSF2-inactive CMBS flavor category IDs (34..55) instead of remapping to 1..24",
@@ -259,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_conv.add_argument(
         "--preserve-units", action="store_true",
-        help="Translate TOENode forces, meta1 nation keys, and reinforcements using --pack-dir",
+        help="Translate TOENode forces, meta1 nation keys, and reinforcements using --pack-dir "
+             "(CMBS v0x9B sources only; older sources refuse this option)",
     )
     p_conv.add_argument(
         "--pack-dir",

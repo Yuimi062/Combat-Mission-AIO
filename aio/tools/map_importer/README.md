@@ -35,7 +35,7 @@ Other switches: `--map-only`, `--keep-inactive-flavors`, `--drop-independent-bui
 2. **Building records**: CMBS stores four walls (16 bytes total) per floor (`[facade,b,c,d]` per wall); CMSF2 uses 12 bytes. `native` takes `[0,1,2]` and normalizes by the legacy rule; `cmbs` takes `[0,1,3]`, keeps btype 0..3 verbatim, and rejects or explicitly drops >3.
 3. **Grid cells**: on load, `effective_ver <= 0x8D` automatically applies `+9` to `field_8bit >= 0x40`; conversion to `v0x9B` normalizes this ahead of time.
 4. **Post-Grid cells**: CMBS is a fixed 4 bytes/cell (`<HBB`); CMSF2 `v0x9B` prefixes `u8 plen + bit_payload`, so it converts to 6 bytes/cell.
-5. **Non-unit scenario layers (`v0x9B` only)**: by default it preserves `meta1`/`meta2`/AI plans/target areas/weather and zeroes the incompatible CMBS `TOENode` units; `v0x8B..v0x94` falls back to the clean template header and tail.
+5. **Non-unit scenario layers**: by default the source `meta1`/`meta2`, AI plans, target areas, deployment zones and weather are preserved and the incompatible CMBS `TOENode` units are zeroed. `meta1`/`meta2` are copied byte for byte; AI-plan records from `v0x8B..v0x8D` are upgraded to the `v0x9B` wire layout (two absent optional-presence bytes per record), while `v0x94`/`v0x9B` records are already byte-identical. `--map-only` instead uses the clean template header and tail. `--preserve-units` still requires a `v0x9B` source.
 
 ## Semantic mapping rules (`terrain_mapper.py`)
 
@@ -48,8 +48,9 @@ Other switches: `--map-only`, `--keep-inactive-flavors`, `--drop-independent-bui
 
 - `schema_version` (currently `1`), `pipeline` (`"aio_offline_map_importer"`).
 - `source_file`/`output_file`/`source_title_id`/`source_version`/`target_version`/`grid_cells`/`grid_meters`/`scenario_layers_preserved`.
-- `toe_bridge`: `status` (`stripped_pending_aio_toe_pipeline`), `source_toe_counts`, `requires`.
-- `aio_profile`, `lossy`, `building_wall_bool_losses`, `runtime_requirements`.
-- `remaps` and `aio_asset_gaps_summary`/`aio_asset_gaps`: counted per `ground`/`foliage`/`flavor_objects`/`building_types`/`building_facades`.
+- `scenario_source_version`: the effective version of the scenario stream, `min(outer_version, inner_version)` (the same value the grid-cell rule uses; an outer `0x8B` container is read as `0x8B` even if its inner marker says `0x9B`).
+- `scenario_layers`: present only when the layers were actually preserved — byte counts in/out, `identity`, records upgraded/verbatim, terrain-objective and objective counts.
+- A preserve request whose source has no extractable post-map tail (missing AI/world-state block or unparseable) is a format error, not a silent template fallback; only `--map-only` selects the template header and tail.
+- `toe_bridge`: `status` records whether forces were stripped or translated, `source_toe_counts`, `requires`.
 
-Unit migration: `TOENode` units are not yet wired in, so converted output is currently an empty order of battle; `source_toe_counts` is recorded in the manifest only.
+Unit migration: by default CMBS `TOENode` forces are stripped (converted output is an empty order of battle; `source_toe_counts` is recorded in the manifest). On a `v0x9B` source you can pass `--preserve-units` with a `--pack-dir` to translate forces and nation identity; older source versions refuse that option. Raw metadata preservation is not legacy force migration.

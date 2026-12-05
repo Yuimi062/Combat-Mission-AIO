@@ -10,9 +10,14 @@ and CMSF2 v0x9B (title_id=0x00):
    u8 b1) with no leading bit_payload; CMSF2 requires u8 plen + bit_payload
    (1 byte 0x00 for empty contour bits) + u16 elev + u8 b0 + u8 b1.
 4. Non-force scenario layers (meta1, meta2, CEBA0 AI plans, FUN_00636FF0
-   objectives/deployment zones/weather): byte-compatible at v0x9B and preserved
-   when preserve_scenario_layers=True; CMBS TOENode forces are cleanly stripped
-   and counted for future AIO unit-layer bridging.
+   objectives/deployment zones/weather): preserved for every supported source
+   version when preserve_scenario_layers=True. The meta1/meta2 blobs are copied
+   from the source unchanged. For v0x8B..v0x8D the AI plan records predate the
+   v0x90 optionals, so scenario_layers upgrades them to the v0x9B wire layout;
+   v0x94 and v0x9B AI plans are byte-identical and copied as-is. The
+   FUN_00636FF0 world-state block has the same shape in every supported version
+   and is copied verbatim. CMBS TOENode forces are cleanly stripped and counted
+   for future AIO unit-layer bridging.
 """
 
 from __future__ import annotations
@@ -22,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import cmsf2_v9b, codec, scenario_rewriter, scenario_toe, terrain_mapper
+from . import cmsf2_v9b, codec, scenario_layers, scenario_rewriter, scenario_toe, terrain_mapper
 
 CMBS_TITLE_ID = 0x0A
 TARGET_CMSF2_VERSION = 0x9B
@@ -217,9 +222,11 @@ def _build_cmsf2_outer_header(
 ) -> bytes:
     """Build a CMSF2 v0x9B outer header, optionally preserving CMBS meta1/meta2."""
     t_info = template_map.outer_info
-    if preserve_meta and cmbs_map.outer_info.version == TARGET_CMSF2_VERSION:
+    if preserve_meta:
         # Take template's fixed CMSF2 prefix up to meta1 length (magic..FUN_006340B0),
-        # then insert CMBS meta1 + meta2 + CMSF2 compat_version (0x009B).
+        # then insert the source meta1 + meta2 + CMSF2 compat_version (0x009B). The
+        # meta1/meta2 bodies are copied byte for byte; no source field is invented and
+        # the template's own meta1 is not patched over the source identity.
         prefix = template_map.outer_header_bytes[:t_info.meta1_offset - 4]
         meta1_bytes = meta1_override if meta1_override is not None else cmbs_map.meta1_bytes
         return (
@@ -230,7 +237,9 @@ def _build_cmsf2_outer_header(
             + cmbs_map.meta2_bytes
             + struct.pack("<H", TARGET_CMSF2_VERSION)
         )
-    # Fallback: use template's clean 38-byte meta1 with patched meter dimensions.
+    # Fallback: use template's clean 38-byte meta1 with patched meter dimensions. This
+    # is now only the explicit --map-only path; a preserve request with no extractable
+    # source layers fails in convert_cmbs_to_cmsf2 instead of reaching here.
     hdr = bytearray(template_map.outer_header_bytes)
     if t_info.meta1_length == 38:
         struct.pack_into("<HH", hdr, t_info.meta1_offset + 32, cmbs_map.width * 8, cmbs_map.height * 8)
@@ -309,9 +318,11 @@ def convert_cmbs_to_cmsf2(
 ) -> tuple[cmsf2_v9b.Cmsf2V9BMap, dict[str, Any]]:
     """Convert a parsed CMBS (v0x8B..v0x9B) map into a valid CMSF2 v0x9B map.
 
-    When preserve_scenario_layers=True and source is v0x9B, preserves title/briefing
-    metadata (meta1/meta2), AI plans (CEBA0), and terrain objectives/zones (FUN_00636FF0)
-    while cleanly stripping incompatible CMBS TOENode forces.
+    When preserve_scenario_layers=True, preserves title/briefing metadata (meta1/meta2),
+    AI plans (CEBA0), and terrain objectives/zones/weather (FUN_00636FF0) from the source
+    for every supported source version, while cleanly stripping incompatible CMBS TOENode
+    forces. AI-plan records from v0x8B..v0x8D are upgraded to the v0x9B wire layout by
+    scenario_layers; v0x94 and v0x9B are copied unchanged.
     """
     tmpl = cmsf2_v9b.parse_btt_bytes(template_cmsf2_bytes)
     caps = terrain_mapper.resolve_pack_capabilities(aio_profile, pack_dir)
@@ -429,12 +440,26 @@ def convert_cmbs_to_cmsf2(
         for pgc in cmbs_map.post_grid_cells
     ]
 
-    # 5. Decide outer header + post-map scenario layers
+    # 5. Decide outer header + post-map scenario layers.
+    #
+    # effective_ver (above) is min(outer, inner), matching the native gates at
+    # 0x00561499/0x005614B3 (main >= 0x90 and (inner < 0 or inner >= 0x90)). Every
+    # supported inner version is positive here, so this reduces to min(outer, inner);
+    # an outer 0x8B container with an inner 0x9B marker must still be read as 0x8B.
+    scenario_source_version = effective_ver
     can_preserve_layers = (
         preserve_scenario_layers
-        and cmbs_map.outer_info.version == TARGET_CMSF2_VERSION
         and bool(cmbs_map.scenario_tail_bytes)
     )
+    if preserve_scenario_layers and not cmbs_map.scenario_tail_bytes:
+        # A preserve request that cannot find the non-force layers must fail rather
+        # than silently emit the template scenario (the earlier fallback made a parse
+        # failure indistinguishable from a successful preservation).
+        raise cmsf2_v9b.Cmsf2FormatError(
+            "scenario layers were requested but no post-map scenario tail could be "
+            "extracted from the source; the source is missing its AI/world-state block "
+            "or it could not be parsed"
+        )
     if requested_mod_tags and not preserve_scenario_layers:
         raise ValueError(
             "--mod-tag requires preserved scenario meta1 (cannot combine with --map-only)"
@@ -442,8 +467,14 @@ def convert_cmbs_to_cmsf2(
     meta1_override: bytes | None = None
     toe_bridge_status = "stripped_pending_aio_toe_pipeline"
     scenario_rewrite_report: dict[str, Any] | None = None
+    scenario_layers_report: dict[str, Any] | None = None
     if preserve_units:
-        if not can_preserve_layers or not cmbs_map.raw_force_tail_bytes:
+        # The AIO force bridge still only understands the v0x9B TOENode wire layout.
+        if (
+            not can_preserve_layers
+            or not cmbs_map.raw_force_tail_bytes
+            or scenario_source_version != TARGET_CMSF2_VERSION
+        ):
             raise ValueError(
                 "--preserve-units requires a CMBS v0x9B scenario with preserved scenario layers"
             )
@@ -463,12 +494,18 @@ def convert_cmbs_to_cmsf2(
         toe_bridge_status = (
             "translated_with_drops" if scenario_rewrite_report.get("dropped_nodes") else "translated"
         )
-    else:
-        post_map_tail = (
-            _build_zero_toe_tail(cmbs_map.scenario_tail_bytes)
-            if can_preserve_layers
-            else tmpl.post_map_tail_bytes
+    elif can_preserve_layers:
+        # Upgrade the AI plan records to the v0x9B wire layout, keep meta2/meta1 and the
+        # FUN_00636FF0 world state from the source, then append the host zero-TOE tail.
+        # For v0x94 and v0x9B the AI-plan bytes are unchanged by the upgrade
+        # (report["identity"] is true for the layer block); their overall conversion
+        # still now preserves the source scenario layers, unlike the previous release.
+        upgraded_layers, scenario_layers_report = scenario_layers.upgrade_scenario_layers(
+            cmbs_map.scenario_tail_bytes, scenario_source_version
         )
+        post_map_tail = _build_zero_toe_tail(upgraded_layers)
+    else:
+        post_map_tail = tmpl.post_map_tail_bytes
 
     requires_wall_damage_sidecar = bool(preserve_wall_damage and wall_damage_entries)
     requires_roof_v2_tag = bool(
@@ -551,6 +588,8 @@ def convert_cmbs_to_cmsf2(
         "grid_cells": [cmbs_map.width, cmbs_map.height],
         "grid_meters": [cmbs_map.width * 8, cmbs_map.height * 8],
         "scenario_layers_preserved": can_preserve_layers,
+        "scenario_source_version": f"0x{scenario_source_version:X}",
+        **({"scenario_layers": scenario_layers_report} if scenario_layers_report is not None else {}),
         "source_toe_counts": list(cmbs_map.source_toe_counts) if cmbs_map.source_toe_counts else None,
         "toe_bridge_status": toe_bridge_status,
         **({"scenario_rewrite": scenario_rewrite_report} if scenario_rewrite_report is not None else {}),

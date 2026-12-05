@@ -106,6 +106,12 @@ def build_aio_manifest(
         "grid_cells": conversion_report.get("grid_cells"),
         "grid_meters": conversion_report.get("grid_meters"),
         "scenario_layers_preserved": conversion_report.get("scenario_layers_preserved"),
+        "scenario_source_version": conversion_report.get("scenario_source_version"),
+        **(
+            {"scenario_layers": conversion_report["scenario_layers"]}
+            if isinstance(conversion_report.get("scenario_layers"), dict)
+            else {}
+        ),
         **(
             {"climate_requirements": climate_reqs}
             if isinstance(climate_reqs, dict)
